@@ -164,19 +164,22 @@
             </label>
           </div>
         </div>
-        <!-- Puja Alignment / Shift Control -->
+        <!-- Hallway Wide-Plank Wood Floor Color Palette (replaces removed Puja slider) -->
         <div class="pt-1 border-t border-slate-800">
-          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Puja Start Line</span>
-            <span id="puja-pos-label" class="text-emerald-300 font-normal normal-case">Flush w/ Bar (-14") • 0" Filler</span>
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Hall Wood Floor (Wide Plank)</span>
+            <span id="wood-color-label" class="text-amber-200 font-normal normal-case">European White Oak</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="puja-align-bar" class="pill active text-[11px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 cursor-pointer flex-1">Align w/ Sitting Bar</button>
-            <button id="puja-align-cab" class="pill text-[11px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 cursor-pointer flex-1">Original (0")</button>
-          </div>
-          <div class="flex items-center gap-2 mt-1.5">
-            <span class="text-[10px] text-slate-400 shrink-0">Slide:</span>
-            <input id="puja-slider" type="range" min="-18" max="6" step="0.5" value="-14" class="w-full accent-sky-400 cursor-pointer h-1.5" />
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-wood="#c9a982" data-name="European White Oak" title="European White Oak" class="wood-swatch w-6 h-6 rounded-md border-2 border-amber-300 cursor-pointer" style="background:#c9a982"></button>
+            <button data-wood="#dcc8a8" data-name="Pale Nordic Oak" title="Pale Nordic Oak" class="wood-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#dcc8a8"></button>
+            <button data-wood="#b6844f" data-name="Warm Honey Oak" title="Warm Honey Oak" class="wood-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#b6844f"></button>
+            <button data-wood="#9c8d7c" data-name="Smoked Driftwood" title="Smoked Driftwood" class="wood-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#9c8d7c"></button>
+            <button data-wood="#8a5a34" data-name="Aged Cedar Oak" title="Aged Cedar Oak" class="wood-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#8a5a34"></button>
+            <button data-wood="#5a3b26" data-name="Rich Walnut" title="Rich Walnut" class="wood-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#5a3b26"></button>
+            <label title="Custom Wood Floor Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
+              +<input id="wood-custom" type="color" value="#c9a982" class="opacity-0 absolute inset-0 cursor-pointer" />
+            </label>
           </div>
         </div>
       </div>
@@ -566,6 +569,50 @@ const gardenBackdropTex = makeCanvasTex(512, 512, (ctx, w, h) => {
   ctx.globalAlpha = 1;
 });
 
+// Wide-Plank ("Big Boards" — ~9" wide!) European Oak Hardwood Flooring Texture Generator
+function makeWidePlankWoodTex(hexColor) {
+  const base = new THREE.Color(hexColor);
+  const r0 = Math.round(base.r * 255), g0 = Math.round(base.g * 255), b0 = Math.round(base.b * 255);
+  return makeCanvasTex(1024, 1024, (ctx, w, h) => {
+    ctx.fillStyle = hexColor;
+    ctx.fillRect(0, 0, w, h);
+    // Big wide boards: 4 wide planks across texture -> ~8.5"-9.5" wide real planks!
+    const planks = 4;
+    const pw = w / planks;
+    for (let i = 0; i < planks; i++) {
+      const shift = ((i * 23) % 15) - 7;
+      const pr = Math.max(0, Math.min(255, r0 + shift));
+      const pg = Math.max(0, Math.min(255, g0 + Math.round(shift * 0.85)));
+      const pb = Math.max(0, Math.min(255, b0 + Math.round(shift * 0.7)));
+      ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
+      ctx.fillRect(i * pw + 2, 0, pw - 4, h);
+
+      // Subtle organic cathedral oak grain lines along the wide board
+      for (let g = 0; g < 34; g++) {
+        ctx.strokeStyle = g % 3 === 0 ? 'rgba(45,28,12,0.10)' : 'rgba(255,240,220,0.06)';
+        ctx.lineWidth = g % 5 === 0 ? 1.8 : 1.0;
+        const gx = i * pw + 6 + (g / 34) * (pw - 12);
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.bezierCurveTo(
+          gx + Math.sin(i + g * 0.6) * 8, h * 0.33,
+          gx - Math.cos(i + g * 0.5) * 8, h * 0.66,
+          gx, h
+        );
+        ctx.stroke();
+      }
+      // Micro-bevel long plank seam
+      ctx.fillStyle = 'rgba(35,22,10,0.34)';
+      ctx.fillRect(i * pw, 0, 2.5, h);
+      // Staggered wide-board end joint
+      const jointY = ((i * 389 + 140) % h);
+      ctx.fillRect(i * pw, jointY, pw, 2.2);
+    }
+  }, 3.6, 1.8);
+}
+
+const initialHallWoodTex = makeWidePlankWoodTex('#c9a982');
+
 // PBR Materials
 const MAT = {
   marine: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xffffff, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.2 }),
@@ -583,6 +630,8 @@ const MAT = {
   ceilingDown: new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: 0.94, side: THREE.FrontSide, envMapIntensity: 0.12 }),
   soffitSide: new THREE.MeshStandardMaterial({ color: 0xeeede9, roughness: 0.92 }),
   floor: new THREE.MeshStandardMaterial({ map: poetryStoneTex, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.16 }),
+  hallWood: new THREE.MeshStandardMaterial({ map: initialHallWoodTex, roughness: 0.56, metalness: 0.02, envMapIntensity: 0.24 }),
+  transitionStrip: new THREE.MeshStandardMaterial({ color: 0x8f8a82, roughness: 0.38, metalness: 0.65 }),
   steel: new THREE.MeshStandardMaterial({ map: stainlessTex, roughness: 0.28, metalness: 0.80 }),
   chrome: new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.08, metalness: 0.96, envMapIntensity: 1.15 }),
   stoolSeat: new THREE.MeshStandardMaterial({ color: 0xb68658, roughness: 0.62, metalness: 0.02 }),
@@ -1155,6 +1204,12 @@ function setPujaColor(hex, label) {
   if (label) document.getElementById('puja-color-label').textContent = label;
 }
 
+function setHallWoodColor(hex, label) {
+  MAT.hallWood.map = makeWidePlankWoodTex(hex);
+  MAT.hallWood.needsUpdate = true;
+  if (label) document.getElementById('wood-color-label').textContent = label;
+}
+
 function addLabel(text, x, y, z, style = '') {
   labelAnchors.push({ text, pos: new THREE.Vector3(x, y, z), style });
 }
@@ -1168,9 +1223,15 @@ function buildKitchen() {
   ledStripMeshes = [];
   fillerMeshes = [];
 
-  // --- FLOOR & STEP ---
-  addBox(rootGroup, -36, -2, -52, 210, 2, 229, MAT.floor, 'floor');
-  addBox(rootGroup, -36, -9, 177, 210, 2, 85, MAT.floor, 'floor');
+  // --- CLEAN FLOOR DIVIDE AT z = -14.0" (DEAD FLUSH WITH PUJA END & PENINSULA COUNTER EDGE!) ---
+  // 1) Kitchen Bedrosians Poetry Stone Tile (z = -14.0" to 177.0" step = 191" exact!)
+  addBox(rootGroup, -36, -2, -14.0, 210, 2, 191.0, MAT.floor, 'floor');
+  // 2) North Hallway / Dining Area: Big Wide-Plank Hardwood Boards (z = -104" to -14.0"!)
+  addBox(rootGroup, -36, -2, -104.0, 210, 2, 90.0, MAT.hallWood, 'hallWood');
+  // 3) Crisp Flush Tile-to-Wood Transition Strip along exact z = -14.0" divide!
+  addBox(rootGroup, -36, -0.02, -14.4, 210, 0.14, 0.8, MAT.transitionStrip, 'hallWood');
+  // 4) South Lower Hallway (1 step down = -7" past z = 177", matching Wide-Plank Hardwood!)
+  addBox(rootGroup, -36, -9, 177, 210, 2, 85, MAT.hallWood, 'hallWood');
   addBox(rootGroup, 0, -7, 176.5, 143, 7, 1.5, MAT.toekick);
 
   // --- WALLS ---
@@ -1550,7 +1611,7 @@ const CAM_PRESETS = {
   bar:       { pos: [88, 54, -74],  target: [104, 30, -4] },
   sink:      { pos: [66, 48, 72],   target: [122, 36, 70] },
   microwave: { pos: [104, 56, 128], target: [16, 48, 126] },
-  puja:      { pos: [20, 44, -48],  target: [12, 34, 14] },
+  puja:      { pos: [34, 48, -76],  target: [32, 24, -10] },
   top:       { pos: [69, 285, 92],  target: [69, 20, 91] },
 };
 
@@ -1723,9 +1784,16 @@ function getInspectInfo(id) {
     floor: {
       badge: 'Kitchen Flooring',
       title: 'Bedrosians Poetry Stone (Grey, Matte)',
-      dims: '12" × 24" (or 24" × 48") Large-Format Running-Bond Porcelain Tile',
-      desc: 'Italian matte limestone-look glazed porcelain in soft warm-cool stone grey (Shade Variation V2) with tone-matched matte grout.',
+      dims: '12" × 24" (or 24" × 48") Large-Format Porcelain • Ends cleanly at Puja & Breakfast Bar line (-14")',
+      desc: 'Italian matte limestone-look glazed porcelain in soft stone grey, meeting the hallway wide-plank hardwood along a single straight transition line aligned with both the Puja end and the Breakfast Bar edge.',
       brands: 'Bedrosians Tile & Stone — Poetry Stone Grey Matte'
+    },
+    hallWood: {
+      badge: 'Hallway & Dining Flooring (Wide Plank)',
+      title: 'Big-Board Wide-Plank Hardwood Flooring',
+      dims: '8"–9" Wide European Oak Planks • Clean Flush Divide at Puja & Peninsula Line (-14") + Lower Step Hall',
+      desc: 'Extra-wide hardwood planks starting right at the aligned Puja & Breakfast Bar transition line. Use the "Hall Wood Floor" color palette in the sidebar to test European White Oak, Nordic Oak, Honey, Smoked Driftwood, Aged Cedar, or Walnut!',
+      brands: 'Provenza Moda Living / Old World, Duchateau Wide-Plank European Oak (7.5"–9.5"), Hallmark Organic, or Monarch Plank'
     },
   };
   return catalog[id] || null;
@@ -1930,26 +1998,7 @@ function updateDynamicLabels() {
   document.getElementById('opt-1').textContent = isAdv ? `1: ${w1.baseSku} + OC2496` : `1: ${w1.flankW}" Flanks + 24" Tower`;
   document.getElementById('opt-2').textContent = isAdv ? `2: ${w2.baseSku} + OC3096` : `2: ${w2.flankW}" Flanks + 30" Tower`;
   document.getElementById('opt-3').textContent = isAdv ? `3: ${w3.flankW}" Flanks + OC3084` : `3: ${w3.flankW}" Flanks + East Tower`;
-
-  const alignedBar = Math.abs(pujaStartZ - (-14)) < 0.01;
-  const alignedCab = Math.abs(pujaStartZ - 0) < 0.01;
-  document.getElementById('puja-align-bar').classList.toggle('active', alignedBar);
-  document.getElementById('puja-align-cab').classList.toggle('active', alignedCab);
-  document.getElementById('puja-slider').value = pujaStartZ;
-
-  const fillerTxt = isAdv ? (wCur.fillerW > 0.05 ? `${wCur.fillerW}"×2 West Fillers` : '0" West Fillers!') : 'Custom Exact';
-  document.getElementById('puja-pos-label').textContent = `${alignedBar ? 'Flush w/ Bar (-14")' : (pujaStartZ + '"')} • ${fillerTxt}`;
-  document.getElementById('west-run-summary').innerHTML = `• West Kitchen Run: <b>${wCur.westRun}"</b> (Puja starts at <b>${pujaStartZ}"</b>)`;
-}
-
-function setPujaPosition(zVal) {
-  pujaStartZ = Number(zVal);
-  CAM_PRESETS.puja.target = [12, 34, pujaStartZ + 12];
-  CAM_PRESETS.puja.pos = [22, 46, pujaStartZ - 48];
-  buildKitchen();
-  updateDynamicLabels();
-  showInspector(focusedZone);
-  renderSidebar();
+  document.getElementById('west-run-summary').innerHTML = `• West Kitchen Run: <b>${wCur.westRun}"</b> (Puja flush w/ Breakfast Bar & Floor Cut)`;
 }
 
 function renderSidebar() {
@@ -2003,7 +2052,7 @@ function switchMaker(maker) {
 
 function updateSwatchBorders(selector, activeHex, ringClass) {
   document.querySelectorAll(selector).forEach(b => {
-    const val = (b.dataset.cab || b.dataset.puja || '').toLowerCase();
+    const val = (b.dataset.cab || b.dataset.puja || b.dataset.wood || '').toLowerCase();
     const match = val === activeHex.toLowerCase();
     b.classList.toggle('border-2', match);
     b.classList.toggle(ringClass, match);
@@ -2012,14 +2061,22 @@ function updateSwatchBorders(selector, activeHex, ringClass) {
 }
 
 // ============================================================================
-// 6. UI CONTROLS (Maker Tabs, Plan Selector, Puja Slider, Fillers, Color Palettes)
+// 6. UI CONTROLS (Maker Tabs, Plan Selector, Fillers, Color Palettes)
 // ============================================================================
 document.getElementById('maker-artistic').addEventListener('click', () => switchMaker('artistic'));
 document.getElementById('maker-advanced').addEventListener('click', () => switchMaker('advanced'));
 
-document.getElementById('puja-align-bar').addEventListener('click', () => setPujaPosition(-14));
-document.getElementById('puja-align-cab').addEventListener('click', () => setPujaPosition(0));
-document.getElementById('puja-slider').addEventListener('input', (e) => setPujaPosition(e.target.value));
+document.querySelectorAll('.wood-swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setHallWoodColor(btn.dataset.wood, btn.dataset.name);
+    document.getElementById('wood-custom').value = btn.dataset.wood;
+    updateSwatchBorders('.wood-swatch', btn.dataset.wood, 'border-amber-300');
+  });
+});
+document.getElementById('wood-custom').addEventListener('input', (e) => {
+  setHallWoodColor(e.target.value, 'Custom ' + e.target.value.toUpperCase());
+  updateSwatchBorders('.wood-swatch', '', 'border-amber-300');
+});
 
 document.getElementById('btn-fillers').addEventListener('click', (e) => {
   highlightFillers = !highlightFillers;
