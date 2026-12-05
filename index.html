@@ -42,44 +42,36 @@
 </head>
 <body class="flex flex-col h-screen">
 
-  <!-- Header Toolbar -->
-  <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-900 border-b border-slate-700/80 shrink-0 z-20">
-    <div class="flex items-center gap-3">
-      <div id="swatch-dot" class="w-4 h-4 rounded-sm border border-slate-500" style="background:#1e3a63;" title="Cabinet Finish"></div>
-      <div>
-        <h1 class="text-sm font-semibold text-slate-100 leading-tight">Kitchen Remodel — Artistic Kitchen (Custom) vs. Advanced Cabinets (Standard SKUs)</h1>
-        <p id="header-sub" class="text-xs text-slate-400">Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths) • Click any cabinet/appliance for specs</p>
+  <!-- Header Toolbar (Compact horizontally-scrollable row on mobile!) -->
+  <header class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-1.5 px-3 py-1.5 md:px-4 md:py-2 bg-slate-900 border-b border-slate-700/80 shrink-0 z-20">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="swatch-dot" class="w-3.5 h-3.5 rounded-sm border border-slate-500 shrink-0" style="background:#1e3a63;" title="Cabinet Finish"></div>
+        <div class="min-w-0">
+          <h1 class="text-xs md:text-sm font-semibold text-slate-100 leading-tight truncate">Kitchen Remodel — Artistic vs. Advanced</h1>
+          <p id="header-sub" class="hidden md:block text-xs text-slate-400">Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths) • Click any cabinet/appliance for specs</p>
+        </div>
       </div>
+      <button id="btn-sidebar-mobile" class="md:hidden pill text-xs px-2.5 py-1 rounded-md border border-sky-500/60 bg-slate-800 text-sky-300 shrink-0 cursor-pointer">Colors &amp; Specs</button>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 md:pb-0 md:flex-wrap">
       <!-- Maker Tabs -->
-      <div class="flex items-center rounded-lg border border-slate-700 bg-slate-950 p-0.5 mr-1">
-        <button id="maker-artistic" class="pill active text-xs px-2.5 py-1 rounded-md border border-transparent cursor-pointer">
-          Artistic Kitchen (Custom)
-        </button>
-        <button id="maker-advanced" class="pill text-xs px-2.5 py-1 rounded-md border border-transparent text-slate-300 hover:text-white cursor-pointer">
-          Advanced Cabinets (Standard SKUs)
-        </button>
+      <div class="flex items-center rounded-lg border border-slate-700 bg-slate-950 p-0.5 shrink-0">
+        <button id="maker-artistic" class="pill active text-xs px-2 py-1 rounded-md border border-transparent cursor-pointer">Artistic</button>
+        <button id="maker-advanced" class="pill text-xs px-2 py-1 rounded-md border border-transparent text-slate-300 hover:text-white cursor-pointer">Advanced (SKUs)</button>
       </div>
 
-      <!-- Design Selector (updates labels per Maker) -->
-      <button id="opt-1" class="pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        1: 29.5" Flanks + 24" Tower
-      </button>
-      <button id="opt-2" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        2: 26.5" Flanks + 30" Tower
-      </button>
-      <button id="opt-3" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        3: 41.5" Flanks + East Tower
-      </button>
-      <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-      <button id="btn-fillers" class="hidden pill text-xs px-2 py-1 rounded-md border border-amber-500/60 bg-amber-950/50 text-amber-200 hover:bg-amber-900/60 cursor-pointer">Highlight Fillers</button>
-      <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Battery Cutaway</button>
-      <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">LED Strips: ON</button>
-      <button id="btn-light" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Evening Mood</button>
-      <button id="btn-sidebar" class="pill active text-xs px-2.5 py-1 rounded-md border border-sky-500/60 bg-slate-800 hover:bg-slate-700 cursor-pointer">Hide Panel</button>
-      <a href="./index.html" download="index.html" class="hidden sm:inline-block pill text-xs px-2.5 py-1 rounded-md border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/70 cursor-pointer">Download HTML</a>
+      <!-- Design Selector -->
+      <button id="opt-1" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">1: 29.5" + 24" Tower</button>
+      <button id="opt-2" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">2: 26.5" + 30" Tower</button>
+      <button id="opt-3" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">3: 41.5" + East Tower</button>
+      <button id="btn-fillers" class="hidden pill text-xs px-2 py-1 rounded-md border border-amber-500/60 bg-amber-950/50 text-amber-200 shrink-0 cursor-pointer">Fillers</button>
+      <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">Battery</button>
+      <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">LEDs: ON</button>
+      <button id="btn-light" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">Evening</button>
+      <button id="btn-sidebar" class="hidden md:inline-block pill active text-xs px-2.5 py-1 rounded-md border border-sky-500/60 bg-slate-800 shrink-0 cursor-pointer">Hide Panel</button>
+      <a href="./index.html" download="index.html" class="hidden sm:inline-block pill text-xs px-2.5 py-1 rounded-md border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 shrink-0 cursor-pointer">Download HTML</a>
     </div>
   </header>
 
@@ -89,17 +81,17 @@
     <div id="viewport">
       <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-      <!-- Camera Presets -->
-      <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-20">
-        <button data-cam="overview" class="cam-btn pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Overview</button>
-        <button data-cam="inside" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Inside (See Roof &amp; Lights)</button>
-        <button data-cam="cooktop" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">30" Impulse Wall</button>
-        <button data-cam="rotimatic" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">4D Rotimatic</button>
-        <button data-cam="bar" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Breakfast Bar</button>
-        <button data-cam="sink" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Chrome Apron Sink</button>
-        <button data-cam="microwave" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Speed Oven Tower</button>
-        <button data-cam="puja" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">24" Puja</button>
-        <button data-cam="top" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Top-Down Plan</button>
+      <!-- Camera Presets (Single scrollable strip on mobile — never overlaps Zoom buttons!) -->
+      <div class="absolute top-2.5 left-2.5 right-14 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap z-20 pb-1">
+        <button data-cam="overview" class="cam-btn pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Overview</button>
+        <button data-cam="inside" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Inside</button>
+        <button data-cam="cooktop" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">30" Impulse</button>
+        <button data-cam="rotimatic" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">4D Rotimatic</button>
+        <button data-cam="bar" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Breakfast Bar</button>
+        <button data-cam="sink" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Chrome Sink</button>
+        <button data-cam="microwave" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Speed Oven</button>
+        <button data-cam="puja" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">24" Puja</button>
+        <button data-cam="top" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Top-Down</button>
       </div>
 
       <!-- On-Screen Zoom Controls (+ / - / Reset) -->
@@ -119,17 +111,17 @@
       </div>
 
       <!-- Click-to-Inspect Card (updates when clicking ANY cabinet or appliance in 3D!) -->
-      <div id="inspector-card" class="absolute bottom-3 right-3 w-72 sm:w-80 max-w-[92%] px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/94 backdrop-blur-md text-xs z-20 shadow-2xl">
+      <div id="inspector-card" class="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto sm:w-80 px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/95 text-xs z-20 shadow-2xl">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div id="insp-badge" class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Click any cabinet or appliance</div>
-            <div id="insp-title" class="text-sm font-semibold text-slate-100 mt-0.5 leading-snug">Interactive 3D Inspector</div>
+            <div id="insp-badge" class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Tap any cabinet or appliance</div>
+            <div id="insp-title" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5 leading-snug">Interactive 3D Inspector</div>
           </div>
           <button id="insp-close" class="hidden text-slate-400 hover:text-slate-100 text-sm px-1 cursor-pointer" title="Clear selection">&times;</button>
         </div>
-        <div id="insp-dims" class="mt-2 px-2 py-1 rounded bg-slate-800/90 border border-slate-700/80 text-sky-200 font-mono text-[11px] hidden"></div>
-        <div id="insp-desc" class="text-slate-300 mt-1.5 leading-relaxed">Click directly on any cabinet, drawer, countertop, floor tile, or appliance in the 3D kitchen to view its exact dimensions and recommended brands/models.</div>
-        <div id="insp-brands" class="mt-2 pt-2 border-t border-slate-700/80 hidden">
+        <div id="insp-dims" class="mt-1.5 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-sky-200 font-mono text-[11px] hidden"></div>
+        <div id="insp-desc" class="hidden sm:block text-slate-300 mt-1 leading-relaxed">Tap any cabinet, drawer, countertop, floor tile, or appliance in 3D to view exact dimensions &amp; models.</div>
+        <div id="insp-brands" class="mt-1.5 pt-1.5 border-t border-slate-700 hidden">
           <div class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Possible Brands &amp; Models</div>
           <div id="insp-brands-text" class="text-slate-200 mt-0.5 leading-relaxed"></div>
         </div>
@@ -210,28 +202,32 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ============================================================================
-// 1. RENDERER, SCENE, ENVIRONMENT & NATURAL WINDOW SUNLIGHT
+// 1. RENDERER, SCENE, ENVIRONMENT & MOBILE-SAFE LIGHTING (Pixel 9 / iOS / Desktop)
 // ============================================================================
 const container = document.getElementById('viewport');
 const labelsLayer = document.getElementById('labels-layer');
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: isMobile ? 'default' : 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+renderer.setSize(container.clientWidth, Math.max(1, container.clientHeight));
+renderer.shadowMap.enabled = !isMobile; // Keep shadows crisp on desktop; ultra-reliable & 60fps on mobile Mali/Adreno GPUs!
+if (!isMobile) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.08;
 container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdce6f0);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.42;
+if (!isMobile) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.42;
+}
 
-const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 1, 1800);
+const initAspect = container.clientWidth / Math.max(1, container.clientHeight);
+const camera = new THREE.PerspectiveCamera(initAspect < 0.85 ? 58 : 42, initAspect, 1, 1800);
 camera.position.set(66, 62, 260);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -245,66 +241,60 @@ controls.maxDistance = 520;
 controls.target.set(68, 42, 86);
 
 // Base Hemisphere Light
-const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x9c9ea0, 0.65);
+const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x9c9ea0, isMobile ? 0.95 : 0.65);
 scene.add(hemiLight);
 
 // Realistic Sun streaming through the East Kitchen Window (x = 138, z = 70)!
-const windowSun = new THREE.DirectionalLight(0xfff4dd, 2.2);
+const windowSun = new THREE.DirectionalLight(0xfff4dd, isMobile ? 1.65 : 2.2);
 windowSun.position.set(270, 128, 74);
 windowSun.target.position.set(60, 20, 72);
-windowSun.castShadow = true;
-windowSun.shadow.mapSize.set(2048, 2048);
-windowSun.shadow.camera.near = 40;
-windowSun.shadow.camera.far = 520;
-windowSun.shadow.camera.left = -160;
-windowSun.shadow.camera.right = 160;
-windowSun.shadow.camera.top = 150;
-windowSun.shadow.camera.bottom = -150;
-windowSun.shadow.bias = -0.0004;
+if (!isMobile) {
+  windowSun.castShadow = true;
+  windowSun.shadow.mapSize.set(2048, 2048);
+  windowSun.shadow.camera.near = 40;
+  windowSun.shadow.camera.far = 520;
+  windowSun.shadow.camera.left = -160;
+  windowSun.shadow.camera.right = 160;
+  windowSun.shadow.camera.top = 150;
+  windowSun.shadow.camera.bottom = -150;
+  windowSun.shadow.bias = -0.0004;
+}
 scene.add(windowSun);
 scene.add(windowSun.target);
 
-// Soft Sky Bounce coming straight through the window opening
-const windowFill = new THREE.SpotLight(0xfff6e5, 3200, 260, Math.PI * 0.36, 0.55, 1.4);
+// Soft Sky Bounce coming straight through the window opening (desktop only — keeps mobile shader uniform count low!)
+const windowFill = new THREE.SpotLight(0xfff6e5, isMobile ? 0 : 3200, 260, Math.PI * 0.36, 0.55, 1.4);
 windowFill.position.set(162, 74, 70);
 windowFill.target.position.set(64, 24, 72);
-scene.add(windowFill);
-scene.add(windowFill.target);
+if (!isMobile) { scene.add(windowFill); scene.add(windowFill.target); }
 
 // Soft Interior Fill
-const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.38);
+const fillLight = new THREE.DirectionalLight(0xdbeafe, isMobile ? 0.65 : 0.38);
 fillLight.position.set(-120, 110, -80);
 scene.add(fillLight);
 
-// Recessed Ceiling Can Lights (96" main + 84" dropped ceiling + Puja warm spotlight)
-const canLightSpecs = [
-  [46, 94.5, 52, 0xfff2dc, 1050],
-  [94, 94.5, 52, 0xfff2dc, 1050],
-  [46, 94.5, 110, 0xfff2dc, 1050],
-  [94, 94.5, 110, 0xfff2dc, 1050],
-  [54, 82.5, 158, 0xfff0d4, 950],
-  [104, 82.5, 158, 0xfff0d4, 950],
-  [12, 74.0, 12, 0xffd28a, 1400], // Puja warm accent
-];
+// Efficient Recessed Ceiling Lights (2 central warm lights on mobile vs 4 on desktop — stays well within Mali-G715 shader limits!)
+const canLightSpecs = isMobile
+  ? [ [68, 92, 68, 0xfff2dc, 2200], [68, 82, 145, 0xfff0d4, 1600] ]
+  : [ [46, 94.5, 58, 0xfff2dc, 1400], [94, 94.5, 58, 0xfff2dc, 1400], [68, 82.5, 152, 0xfff0d4, 1300], [12, 74, 2, 0xffd28a, 1400] ];
 const ceilingLights = [];
 canLightSpecs.forEach(([x, y, z, col, intensity]) => {
-  const pl = new THREE.PointLight(col, intensity, 180, 1.75);
+  const pl = new THREE.PointLight(col, intensity, 240, 1.65);
   pl.position.set(x, y, z);
   scene.add(pl);
   ceilingLights.push({ light: pl, base: intensity });
 });
 
-// Under-cabinet & under-counter LED strip glow lights
+// Under-cabinet & under-counter LED strip glow lights (2 soft washes on desktop; emissive strips handle mobile cleanly!)
 const stripPointLights = [];
-[
-  [16, 48, 52], [16, 48, 108], [122, 48, 40], [122, 48, 124], // Under-cabinet counter wash
-  [30, 5, 76], [30, 5, 130], [106, 5, 76], [104, 5, 146]      // Under-counter toekick floor wash
-].forEach(([x, y, z], i) => {
-  const pl = new THREE.PointLight(0xffebc2, i < 4 ? 320 : 210, 68, 1.8);
-  pl.position.set(x, y, z);
-  scene.add(pl);
-  stripPointLights.push(pl);
-});
+if (!isMobile) {
+  [[24, 48, 84], [116, 48, 84]].forEach(([x, y, z]) => {
+    const pl = new THREE.PointLight(0xffebc2, 420, 120, 1.7);
+    pl.position.set(x, y, z);
+    scene.add(pl);
+    stripPointLights.push(pl);
+  });
+}
 
 // ============================================================================
 // 2. HIGH-RES PROCEDURAL PBR TEXTURES
@@ -618,6 +608,9 @@ function makeWidePlankWoodTex(hexColor) {
 
 const initialHallWoodTex = makeWidePlankWoodTex('#c9a982');
 
+// Mobile-safe glossy material helper (MeshStandardMaterial on Android/iOS prevents Mali GPU shader whiteout!)
+const GlossMat = isMobile ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial;
+
 // PBR Materials
 const MAT = {
   marine: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xffffff, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.2 }),
@@ -629,27 +622,27 @@ const MAT = {
   toekick: new THREE.MeshStandardMaterial({ color: 0x132644, roughness: 0.88 }),
   pujaOak: new THREE.MeshStandardMaterial({ map: oakPujaTex, roughness: 0.78, envMapIntensity: 0.18 }),
   pujaOakDark: new THREE.MeshStandardMaterial({ map: oakPujaTex, color: 0xd6b89c, roughness: 0.82 }),
-  dekton: new THREE.MeshPhysicalMaterial({ map: dektonBeringTex, roughness: 0.12, metalness: 0.02, clearcoat: 0.82, clearcoatRoughness: 0.10 }),
-  backsplash: new THREE.MeshPhysicalMaterial({ map: dektonBeringTex, roughness: 0.14, metalness: 0.02, clearcoat: 0.72, clearcoatRoughness: 0.12 }),
+  dekton: new GlossMat({ map: dektonBeringTex, roughness: 0.14, metalness: 0.02 }),
+  backsplash: new GlossMat({ map: dektonBeringTex, roughness: 0.16, metalness: 0.02 }),
   wall: new THREE.MeshStandardMaterial({ color: 0xf0efec, roughness: 0.92, envMapIntensity: 0.14 }),
   ceilingDown: new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: 0.94, side: THREE.FrontSide, envMapIntensity: 0.12 }),
   soffitSide: new THREE.MeshStandardMaterial({ color: 0xeeede9, roughness: 0.92 }),
   floor: new THREE.MeshStandardMaterial({ map: poetryStoneTex, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.16 }),
   hallWood: new THREE.MeshStandardMaterial({ map: initialHallWoodTex, roughness: 0.56, metalness: 0.02, envMapIntensity: 0.24 }),
   transitionStrip: new THREE.MeshStandardMaterial({ color: 0x8f8a82, roughness: 0.38, metalness: 0.65 }),
-  steel: new THREE.MeshStandardMaterial({ map: stainlessTex, roughness: 0.28, metalness: 0.80 }),
-  chrome: new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.08, metalness: 0.96, envMapIntensity: 1.15 }),
+  steel: new THREE.MeshStandardMaterial({ map: stainlessTex, roughness: 0.28, metalness: isMobile ? 0.45 : 0.80 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.12, metalness: isMobile ? 0.55 : 0.96, envMapIntensity: 1.15 }),
   stoolSeat: new THREE.MeshStandardMaterial({ color: 0xb68658, roughness: 0.62, metalness: 0.02 }),
-  brass: new THREE.MeshStandardMaterial({ color: 0xd4af5a, roughness: 0.30, metalness: 0.85 }),
-  darkGlass: new THREE.MeshPhysicalMaterial({ color: 0x0f131a, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 }),
-  windowGlass: new THREE.MeshPhysicalMaterial({ color: 0xe6f4ff, roughness: 0.05, transparent: true, opacity: 0.22, clearcoat: 1.0 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd4af5a, roughness: 0.30, metalness: isMobile ? 0.50 : 0.85 }),
+  darkGlass: new GlossMat({ color: 0x0f131a, roughness: 0.12, metalness: 0.1 }),
+  windowGlass: new THREE.MeshStandardMaterial({ color: 0xe6f4ff, roughness: 0.08, transparent: true, opacity: 0.22 }),
   matteBlack: new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.55, metalness: 0.22 }),
-  ceramicWhite: new THREE.MeshPhysicalMaterial({ color: 0xfafaf8, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.12 }),
-  cooktop: new THREE.MeshPhysicalMaterial({ map: cooktop30Tex, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 }),
+  ceramicWhite: new GlossMat({ color: 0xfafaf8, roughness: 0.16 }),
+  cooktop: new GlossMat({ map: cooktop30Tex, roughness: 0.10, metalness: 0.1 }),
   speedOvenFace: new THREE.MeshStandardMaterial({ map: speedOvenFaceTex, roughness: 0.15, metalness: 0.2 }),
-  rotiWhite: new THREE.MeshPhysicalMaterial({ color: 0xf5f6f8, roughness: 0.22, clearcoat: 0.65 }),
+  rotiWhite: new GlossMat({ color: 0xf5f6f8, roughness: 0.22 }),
   rotiDark: new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.40, metalness: 0.15 }),
-  rotiHopper: new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.12, transparent: true, opacity: 0.45, clearcoat: 0.9 }),
+  rotiHopper: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.15, transparent: true, opacity: 0.45 }),
   rotiScreen: new THREE.MeshBasicMaterial({ map: rotimaticScreenTex }),
   rotiDisc: new THREE.MeshStandardMaterial({ map: rotiTex, roughness: 0.72 }),
   leafDark: new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.68 }),
@@ -1814,9 +1807,11 @@ function showInspector(id) {
   const brTxt = document.getElementById('insp-brands-text');
   const close = document.getElementById('insp-close');
 
+  // Show description on mobile when an item is explicitly tapped; hide idle desc on mobile to keep 3D huge!
+  desc.classList.toggle('hidden', !info && window.innerWidth < 640);
   if (!info) {
     const ap = getActivePlans()[currentPlan];
-    badge.textContent = currentMaker === 'advanced' ? 'Advanced Cabinets • Click any cabinet or filler' : 'Artistic Kitchen • Click any cabinet or appliance';
+    badge.textContent = currentMaker === 'advanced' ? 'Advanced • Tap any cabinet/filler' : 'Artistic • Tap any cabinet/appliance';
     title.textContent = ap.title;
     dims.classList.add('hidden');
     desc.textContent = ap.desc;
@@ -2155,28 +2150,29 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
 
 // Sidebar Collapse / Mobile Overlay Drawer Toggle
 let sidebarOpen = window.innerWidth >= 768;
+function resizeViewport() {
+  const w = container.clientWidth, h = Math.max(1, container.clientHeight);
+  const asp = w / h;
+  camera.fov = asp < 0.85 ? 58 : 42;
+  camera.aspect = asp;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
 function applySidebarState() {
   const aside = document.getElementById('right-sidebar');
   const btn = document.getElementById('btn-sidebar');
+  const btnMob = document.getElementById('btn-sidebar-mobile');
   aside.classList.toggle('hidden', !sidebarOpen);
-  btn.classList.toggle('active', sidebarOpen);
-  btn.textContent = sidebarOpen ? 'Hide Panel' : 'Colors & Specs';
-  // Resize 3D canvas immediately after layout shift
-  requestAnimationFrame(() => {
-    camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
-    camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
-  });
+  if (btn) { btn.classList.toggle('active', sidebarOpen); btn.textContent = sidebarOpen ? 'Hide Panel' : 'Colors & Specs'; }
+  if (btnMob) { btnMob.classList.toggle('active', sidebarOpen); btnMob.textContent = sidebarOpen ? 'Hide Panel' : 'Colors & Specs'; }
+  requestAnimationFrame(resizeViewport);
 }
 document.getElementById('btn-sidebar').addEventListener('click', () => { sidebarOpen = !sidebarOpen; applySidebarState(); });
+document.getElementById('btn-sidebar-mobile').addEventListener('click', () => { sidebarOpen = !sidebarOpen; applySidebarState(); });
 document.getElementById('btn-sidebar-close').addEventListener('click', () => { sidebarOpen = false; applySidebarState(); });
 applySidebarState();
 
-window.addEventListener('resize', () => {
-  camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
-  camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
-});
+window.addEventListener('resize', resizeViewport);
 
 // ============================================================================
 // 7. ANIMATION LOOP (4D Rotimatic Puffing Roti + Steam + Smooth Camera)
