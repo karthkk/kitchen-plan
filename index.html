@@ -66,7 +66,8 @@
       <button id="opt-1" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">1: 32.75" + East Tower</button>
       <button id="opt-2" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">2: 20.75" + 24" W. Tower</button>
       <button id="opt-3" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">3: 32.75" + Under-Counter</button>
-      <button id="opt-4" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">4: 32.75" + Floating Oven</button>
+      <button id="opt-4" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">4: 32.75" + East Floating</button>
+      <button id="opt-5" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">5: 32.75" + West Floating</button>
       <button id="btn-fillers" class="hidden pill text-xs px-2 py-1 rounded-md border border-amber-500/60 bg-amber-950/50 text-amber-200 shrink-0 cursor-pointer">Fillers</button>
       <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">Battery</button>
       <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">LEDs: ON</button>
@@ -908,16 +909,18 @@ function addSpeedOven(parent, x, y, z, width, height, depth, faceDir = '+X', zon
   }
   g.add(face);
   if (sideSwing) {
-    // Vertical brushed-steel handle on the RIGHT (South) side — left-hinged door swings North toward DW/Sink!
+    // Vertical brushed-steel handle on the opening side (LEFT-hinged door!):
+    // Facing -X (East wall): Left = North (-Z), Right = South (+Z) -> handle at z = width - 2.2
+    // Facing +X (West wall): Left = South (+Z, Fridge side!), Right = North (-Z, Cooktop side!) -> handle at z = 2.2!
+    const handleZ = faceDir === '+X' ? 2.2 : (width - 2.2);
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, height * 0.72, 12), MAT.steel);
-    handle.position.set(faceDir === '+X' ? depth + 1.5 : -1.5, height * 0.5, width - 2.2);
+    handle.position.set(faceDir === '+X' ? depth + 1.5 : -1.5, height * 0.5, handleZ);
     registerMesh(handle, zone);
     g.add(handle);
-    // Subtle top/bottom handle standoffs
     [-height * 0.28, height * 0.28].forEach(dy => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.5, 8), MAT.steel);
       post.rotation.z = Math.PI / 2;
-      post.position.set(faceDir === '+X' ? depth + 0.75 : -0.75, height * 0.5 + dy, width - 2.2);
+      post.position.set(faceDir === '+X' ? depth + 0.75 : -0.75, height * 0.5 + dy, handleZ);
       g.add(post);
     });
   } else {
@@ -1586,14 +1589,39 @@ function buildKitchen() {
   addBox(rootGroup, 14, 65.8, zCook + 4, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
   addBox(rootGroup, 14, 65.8, zCook + cookW - 8, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
 
-  // 3) South Flanking Base + Wall Unit
+  // 3) South Flanking Base + Wall Unit (Option 5 replaces South Upper with Floating Side-Swing Speed Oven!)
   buildFlankBase(zFlankS, true);
-  buildFlankUpper(zFlankS + 3);
+  if (currentPlan === 5) {
+    // OPTION 5: FLOATING SIDE-SWING UPPER SPEED OVEN NEXT TO FRIDGE (y = 53..96, 22" D — ZERO counter lost!)
+    // Spans exact upper slot between 36" Hood (zFlankS + 3) and Fridge panel (zREPV) = 29.75" Artistic / 29.5" Adv!
+    const zFO = zFlankS + 3;
+    const wFO = zREPV - zFO;
+    const dFO = 22.0; // Matches 21" hood depth cleanly, anchors right into 27" Fridge side panel!
+    const hingeClear = 3.0; // 3" stile on Fridge/South side so left-hinged door clears 27"-deep Fridge panel!
+    const ovenW = Math.min(24.5, wFO - hingeClear - 1.5);
+    const northStile = wFO - hingeClear - ovenW;
+
+    // Outer Azul Marino floating enclosure (y = 53..71.5) + deep 22" double-door pantry above (y = 71.5..96)!
+    addBox(rootGroup, 0, 53.0, zFO, dFO, 1.0, wFO, MAT.marine, 'floatingOvenW');             // Structural bottom shelf
+    addBox(rootGroup, 0, 54.0, zFO, dFO, 17.5, northStile, MAT.marine, 'floatingOvenW');     // North cheek next to hood
+    addBox(rootGroup, 0, 54.0, zFO + northStile + ovenW, dFO, 17.5, hingeClear, MAT.marine, 'floatingOvenW'); // 3" Fridge hinge stile
+    addBox(rootGroup, 0, 71.5, zFO, dFO, 22.0, wFO, MAT.marine, 'floatingOvenW');            // Deep 22" upper pantry box
+    addBox(rootGroup, 0, 93.5, zFO, dFO + 0.4, 2.5, wFO, MAT.marine, 'floatingOvenW');       // Top flat trim to 96" ceiling
+    // Center-opening double pantry doors above Speed Oven (+X facing: North=vert-bottom-right, South=vert-bottom-left)
+    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO, wFO / 2, 21.4, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'floatingOvenW');
+    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO + wFO / 2, wFO / 2, 21.4, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'floatingOvenW');
+    // Warm under-cabinet LED strip lighting the FULL open 32.75" Dekton Bering countertop below!
+    addLEDStrip(rootGroup, dFO - 3.0, 52.8, zFO + 1.0, 0.6, 0.35, wFO - 2.0);
+    // 24" Built-In Side-Swing 4-in-1 Speed Oven (left-hinged on Fridge side -> swings clear of cooktop!)
+    addSpeedOven(rootGroup, 0.5, 54.0, zFO + northStile, ovenW, 17.2, dFO - 0.5, '+X', 'microwave', true);
+  } else {
+    buildFlankUpper(zFlankS + 3);
+  }
 
   // 3b) Advanced Cabinets South Clearance Fillers (ONLY added when fillerW > 0.05!)
   if (isAdv && fillerW > 0.05) {
     addFiller(rootGroup, 0, 4,  zFillS, 24.4, 30.5, fillerW, 'filler');
-    addFiller(rootGroup, 0, 54, zFillS, 13.4, 42.0, fillerW, 'filler');
+    if (currentPlan !== 5) addFiller(rootGroup, 0, 54, zFillS, 13.4, 42.0, fillerW, 'filler');
   }
 
   // 4) ERGONOMIC COMBINED SPEED OVEN TOWER ON WEST WALL (Plan 2 only — 24" Tower fits inside 95.5"!)
@@ -1910,11 +1938,18 @@ function getInspectInfo(id) {
       brands: makerLabel
     },
     floatingOven: {
-      badge: 'Option 4: Floating Upper Oven',
+      badge: 'Option 4: East Floating Upper Oven',
       title: '26" Floating Side-Swing Speed Oven Enclosure + 12.5" Tip-Up',
       dims: '26" W × 22" D × 31" H (Bottom at 53" AFF • 17" Open Counter Below • Flush to 84" Ceiling)',
       desc: 'Anchored to wall studs + 84" ceiling joists above—zero legs on the Dekton counter! Leaves the full 38.875" East Prep Bar and the South Peninsula Rotimatic corner 100% open & bright. Left-hinged door swings North toward DW!',
       brands: 'Panasonic HomeCHEF 4-in-1 (NN-CD87KS + NN-TK81KCS 24" trim kit, ~38 lbs, 120V), Electrolux EMBS2411BB, or Gaggenau BMP 251'
+    },
+    floatingOvenW: {
+      badge: 'Option 5: West Floating Upper Oven (Best of Both!)',
+      title: '29.75" Floating Side-Swing Speed Oven Next to Fridge + Deep Pantry',
+      dims: '29.75" W × 22" D × 43" H (Bottom at 53" AFF • 17" Open Counter Below • Deep Pantry to 96" Ceiling)',
+      desc: 'Anchors right into the 27"-deep Fridge side panel + West wall studs—ZERO counter space compromised on EITHER wall! Full 32.75" Dekton counters on both sides of Impulse AND full 38.875" East Prep Bar + wide-open Rotimatic corner! Standard left-hinged door opens cleanly toward the Fridge (3" hinge stile clears Fridge panel), leaving the cooktop side wide open.',
+      brands: 'Panasonic HomeCHEF 4-in-1 (NN-CD87KS + NN-TK81KCS 24" trim kit, ~38 lbs, 120V), Electrolux EMBS2411BB, Wolf, or Gaggenau BMP 251'
     },
     fridge: {
       badge: 'Refrigeration',
@@ -2120,6 +2155,7 @@ function flyTo(presetKey) {
     else if (currentPlan === 2) p = { pos: [92, 54, 96], target: [16, 46, 97] };
     else if (currentPlan === 3) p = { pos: [58, 36, 134], target: [118, 22, 139] };
     else if (currentPlan === 4) p = { pos: [50, 56, 128], target: [124, 58, 128] };
+    else if (currentPlan === 5) p = { pos: [92, 58, 96], target: [16, 58, 92] };
   }
   if (!p) return;
   animCam = {
@@ -2233,6 +2269,17 @@ function getActivePlans() {
           { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'Zero dead corner! 13"-deep upper above Rotimatic stays bright and open.' },
           { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering overhang with 3 high stools & zero skirting.' },
         ]
+      },
+      5: {
+        title: `Advanced Plan 5 (West Floating): ${w3.baseSku} Flanks + Floating Oven Next to Fridge`,
+        desc: `West Run 131.5": ${w3.baseSku} + 2DB30 + ${w3.baseSku} + 36" Fridge. 24" Side-Swing Speed Oven floats at 53"–71" H right next to Fridge (zero counter lost on West OR East wall!)`,
+        zones: [
+          { id: 'floatingOvenW', cam: 'microwave', tag: 'Next to Fridge!', name: 'Floating Side-Swing Oven (West Upper)', desc: 'Anchored to 27" Fridge panel + West wall studs at 53"–71" H with deep 22" pantry up to 96" ceiling! Full open counter underneath!' },
+          { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" Flanks`, name: `30" Impulse + ${w3.baseSku} Flanks`, desc: `${w3.flankW}" counter on BOTH sides + 2 deep pots/pans drawers.` },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: 'Full Open 38.875" East Prep Bar', desc: 'Zero towers or deep uppers on East wall—100% open & bright!' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'Standard 13"-deep upper above Rotimatic; wide-open corner!' },
+          { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering overhang with 3 high stools & zero skirting.' },
+        ]
       }
     };
   }
@@ -2241,14 +2288,26 @@ function getActivePlans() {
     2: { ...PLANS[2], title: `Artistic Plan 2: ${w2.flankW}" Flanks + 24" West Tower`, desc: `TRUE 159" West Wall: 24" Puja + 3.5" wall + ${w2.flankW}" + 30" Impulse + ${w2.flankW}" + 24" Tower + 36" Fridge. Keeps full 38.875" open East Prep Bar.` },
     3: { ...PLANS[3], title: `Artistic Plan 3: ${w3.flankW}" Flanks + Under-Counter Oven`, desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Built-In Speed Oven tucks under East Prep Bar (ZERO tall towers).` },
     4: {
-      title: `Artistic Plan 4 (Floating Side-Swing): ${w3.flankW}" Flanks + Floating Upper Oven`,
-      desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing 4-in-1 Speed Oven floats in upper cabinet (53"–71" H) leaving full 38.875" East counter & Rotimatic corner wide open!`,
+      title: `Artistic Plan 4 (East Floating): ${w3.flankW}" Flanks + Floating Upper Oven`,
+      desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing 4-in-1 Speed Oven floats in East upper cabinet (53"–71" H) leaving full 38.875" East counter & Rotimatic corner wide open!`,
       zones: [
         { id: 'floatingOven', cam: 'microwave', tag: 'Side-Swing @ 53"H', name: 'Floating 24" Side-Swing Speed Oven', desc: '26"W × 22"D floating box (anchored to studs + 84" ceiling joists) w/ 12.5" tip-up above. Left-hinged door swings North toward DW; 17" open Dekton counter below!' },
         { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" Flanks`, name: `30" Impulse + ${w3.flankW}" Flanks`, desc: `${w3.flankW}" prep counter on BOTH sides + 2 deep drawers below + 36" hood above.` },
         { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Floating oven stops 16.4" before the South Peninsula—so the Rotimatic corner stays bright, open, and fully usable!' },
         { id: 'cuttingBoard', cam: 'cuttingBoard', tag: '9" E-B1', name: 'Wet Cutting Board Drying Bay', desc: 'Toggle #2 Open Cubby vs #3 Brass Mesh Door in the sidebar above.' },
         { id: 'sink', cam: 'sink', tag: '36" Apron', name: 'Chrome Apron-Front Sink', desc: 'Flush with Dekton Bering counter + lowered 22.3" center-opening doors.' },
+        { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
+      ]
+    },
+    5: {
+      title: `Artistic Plan 5 (West Floating — Zero Counter Lost!): ${w3.flankW}" Flanks + Upper Oven by Fridge`,
+      desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing Speed Oven floats in the 29.75" upper cabinet right next to the Fridge (53"–71" H, 22" D + deep pantry to 96") — ZERO counter space lost on EITHER wall!`,
+      zones: [
+        { id: 'floatingOvenW', cam: 'microwave', tag: 'Next to Fridge!', name: 'Floating Side-Swing Oven (West Upper)', desc: '29.75"W × 22"D box anchored into 27" Fridge panel + wall studs! Bottom at 53" H (17" open counter below); deep 22" double pantry up to 96" ceiling! Standard left-hinged door opens toward Fridge (3" stile clears Fridge panel).' },
+        { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" EACH SIDE!`, name: `30" Impulse + Full ${w3.flankW}" Flanks`, desc: `Full uninterrupted ${w3.flankW}" Dekton Bering counter on BOTH sides of cooktop + 2 deep drawers below.` },
+        { id: 'prepBar', cam: 'sink', tag: 'Full 38.875" Open', name: '100% Open East Prep Bar', desc: 'Zero towers or deep boxes on East Wall—shallow 13" uppers all the way down!' },
+        { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Completely bright, unobstructed corner for your Rotimatic & Instant Pot!' },
+        { id: 'cuttingBoard', cam: 'cuttingBoard', tag: '9" E-B1', name: 'Wet Cutting Board Drying Bay', desc: 'Toggle #2 Open Cubby vs #3 Brass Mesh Door in the sidebar above.' },
         { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
       ]
     },
@@ -2261,12 +2320,14 @@ function updateDynamicLabels() {
   const w2 = solveWestLayout(currentMaker, 2, pujaStartZ);
   const w3 = solveWestLayout(currentMaker, 3, pujaStartZ);
   const w4 = solveWestLayout(currentMaker, 4, pujaStartZ);
+  const w5 = solveWestLayout(currentMaker, 5, pujaStartZ);
   const wCur = solveWestLayout(currentMaker, currentPlan, pujaStartZ);
 
   document.getElementById('opt-1').textContent = isAdv ? `1: ${w1.baseSku} + East OC3084` : `1: ${w1.flankW}" + East Tower`;
   document.getElementById('opt-2').textContent = isAdv ? `2: ${w2.baseSku} + West OC2496` : `2: ${w2.flankW}" + 24" W. Tower`;
   document.getElementById('opt-3').textContent = isAdv ? `3: ${w3.baseSku} + Under-Counter` : `3: ${w3.flankW}" + Under-Counter`;
-  document.getElementById('opt-4').textContent = isAdv ? `4: ${w4.baseSku} + Floating Oven` : `4: ${w4.flankW}" + Floating Oven`;
+  document.getElementById('opt-4').textContent = isAdv ? `4: ${w4.baseSku} + East Floating` : `4: ${w4.flankW}" + East Floating`;
+  document.getElementById('opt-5').textContent = isAdv ? `5: ${w5.baseSku} + West Floating` : `5: ${w5.flankW}" + West Floating`;
   document.getElementById('west-run-summary').innerHTML = `• West Wall: <b>159"</b> (24" Puja + <b>95.5"</b> Cooktop Run + 36" Fridge)`;
 }
 
@@ -2366,16 +2427,16 @@ document.getElementById('puja-custom').addEventListener('input', (e) => {
   updateSwatchBorders('.puja-swatch', '', 'border-amber-400');
 });
 
-[1, 2, 3, 4].forEach(n => {
+[1, 2, 3, 4, 5].forEach(n => {
   document.getElementById('opt-' + n).addEventListener('click', () => {
     currentPlan = n;
     focusedZone = null;
-    [1, 2, 3, 4].forEach(k => document.getElementById('opt-' + k).classList.toggle('active', k === n));
+    [1, 2, 3, 4, 5].forEach(k => document.getElementById('opt-' + k).classList.toggle('active', k === n));
     buildKitchen();
     updateDynamicLabels();
     showInspector(null);
     renderSidebar();
-    if (n === 4) flyTo('microwave');
+    if (n === 4 || n === 5) flyTo('microwave');
   });
 });
 
