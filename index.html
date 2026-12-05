@@ -173,6 +173,21 @@
             </label>
           </div>
         </div>
+        <!-- Puja Alignment / Shift Control -->
+        <div class="pt-1 border-t border-slate-800">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            <span>Puja Start Line</span>
+            <span id="puja-pos-label" class="text-emerald-300 font-normal normal-case">Flush w/ Bar (-14") • 0" Filler</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="puja-align-bar" class="pill active text-[11px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 cursor-pointer flex-1">Align w/ Sitting Bar</button>
+            <button id="puja-align-cab" class="pill text-[11px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 cursor-pointer flex-1">Original (0")</button>
+          </div>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="text-[10px] text-slate-400 shrink-0">Slide:</span>
+            <input id="puja-slider" type="range" min="-18" max="6" step="0.5" value="-14" class="w-full accent-sky-400 cursor-pointer h-1.5" />
+          </div>
+        </div>
       </div>
 
       <div class="px-4 py-2 border-b border-slate-700/80 flex items-center justify-between">
@@ -183,7 +198,7 @@
       <div class="p-3 border-t border-slate-700/80 bg-slate-950/60 text-xs text-slate-400 space-y-1">
         <div class="font-semibold text-slate-200">Overall Kitchen Room Dimensions</div>
         <div>• Footprint: <b>11'-6" W (138-1/8") × 14'-9" L (177")</b></div>
-        <div>• West Kitchen Run: <b>149"</b> (after 24" Puja + 4" divider)</div>
+        <div id="west-run-summary">• West Kitchen Run: <b>163.5"</b> (Puja aligned w/ Sitting Bar!)</div>
         <div>• Ceiling: <b>96" (8'-0")</b> stepping to <b>84" (7'-0")</b> at Fridge/Step</div>
         <div>• Walkway: <b>45-5/8"</b> | North Bar: <b>67"×39.5"</b> | South: <b>66-3/8"</b></div>
       </div>
@@ -1002,12 +1017,38 @@ function addRotimatic4D(parent, x, y, z, rotY = 0, zone = 'rotimatic') {
 // ============================================================================
 let currentMaker = 'artistic'; // 'artistic' | 'advanced'
 let currentPlan = 1;
+let pujaStartZ = -14.0; // Default: Flush on the EXACT same line as the Breakfast Bar seating overhang (z = -14")!
 let xrayMode = false;
 let highlightFillers = false;
 let showLabels = false;
 let ledsOn = true;
 let eveningMode = false;
 let focusedZone = null;
+
+// Dynamic West-Wall Layout Solver (computes exact Artistic Custom widths OR Advanced 3"-increment SKUs + fillers!)
+function solveWestLayout(maker = currentMaker, plan = currentPlan, pStart = pujaStartZ) {
+  const isAdv = maker === 'advanced';
+  const cookW = 30;
+  const towerW = plan === 1 ? 24 : (plan === 2 ? 30 : 0);
+  const repvW = isAdv ? 1.5 : 0;
+  // 24" Puja + 3.5"–4" finished divider wall (at -14": zStart = 13.5" -> 163.5" run -> 126.0" exact = 0" West filler!)
+  const pujaTotal = (Math.abs(pStart - (-14)) < 0.01) ? 27.5 : 28.0;
+  const zStart = pStart + pujaTotal;
+  const westRun = 177 - zStart;
+  const availForFlanks = westRun - 36 - repvW - cookW - towerW;
+  let flankW, fillerW;
+  if (isAdv) {
+    flankW = Math.max(15, Math.floor((availForFlanks / 2) / 3) * 3); // Standard 3"-increment SKU!
+    fillerW = Math.max(0, Number(((availForFlanks - flankW * 2) / 2).toFixed(2)));
+  } else {
+    flankW = Number((availForFlanks / 2).toFixed(2));
+    fillerW = 0;
+  }
+  const upperW = flankW - 3; // Trims 3" each side to frame the 36" chimney hood
+  const baseSku = !isAdv ? `${flankW}" Custom` : (flankW <= 36 ? `B${flankW}` : `B24+3DB${flankW - 24}`);
+  const upperSku = !isAdv ? `${upperW}" Custom` : (upperW <= 36 ? `W${upperW}42` : `W2142+W${upperW - 21}42`);
+  return { isAdv, cookW, towerW, repvW, zStart, westRun, flankW, fillerW, upperW, baseSku, upperSku };
+}
 
 function setCabinetColor(hex, label) {
   // Tint white-neutral micro-grain base via canvas for true matte finish
@@ -1075,12 +1116,13 @@ function buildKitchen() {
   addBox(rootGroup, 0, -7, 176.5, 143, 7, 1.5, MAT.toekick);
 
   // --- WALLS ---
-  addBox(rootGroup, -5, 0, -4, 5, 96, 181, MAT.wall); // West Wall
+  const westWallStartZ = Math.min(-18, pujaStartZ - 4);
+  addBox(rootGroup, -5, 0, westWallStartZ, 5, 96, 177 - westWallStartZ, MAT.wall); // West Wall extends cleanly past Puja!
   // East Wall split around Window Opening (z = 52..88, y = 44..84) so real sunlight & garden show through!
-  addBox(rootGroup, 138.125, 0, -4, 5, 96, 56, MAT.wall);      // North of window
-  addBox(rootGroup, 138.125, 0, 88, 5, 96, 89, MAT.wall);      // South of window
-  addBox(rootGroup, 138.125, 0, 52, 5, 44, 36, MAT.wall);      // Below window
-  addBox(rootGroup, 138.125, 84, 52, 5, 12, 36, MAT.wall);     // Header above window
+  addBox(rootGroup, 138.125, 0, -16, 5, 96, 68, MAT.wall);    // North of window (cleanly frames Breakfast Bar!)
+  addBox(rootGroup, 138.125, 0, 88,  5, 96, 89, MAT.wall);    // South of window
+  addBox(rootGroup, 138.125, 0, 52,  5, 44, 36, MAT.wall);    // Below window
+  addBox(rootGroup, 138.125, 84, 52, 5, 12, 36, MAT.wall);    // Header above window
   // Crisp White Window Frame & Mullion + Glass
   addBox(rootGroup, 137.8, 44, 52, 5.4, 1.4, 36, MAT.ceramicWhite); // Sill
   addBox(rootGroup, 137.8, 82.6, 52, 5.4, 1.4, 36, MAT.ceramicWhite);
@@ -1113,91 +1155,103 @@ function buildKitchen() {
   // Open Breakfast Bar on North side of North Peninsula (NO 42" pony wall blocking seating!)
 
   // --- FULL ROOF / CEILING WITH RECESSED CAN LIGHTS (One-sided down so Top-Down sees right inside!) ---
-  // Main 96" Ceiling (z = -4..141)
-  const mainCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, 145), MAT.ceilingDown);
-  mainCeil.rotation.x = Math.PI / 2; // Normal points DOWN (-Y): visible from inside, invisible from above!
-  mainCeil.position.set(69.06, 96, 68.5);
+  const ceilStartZ = Math.min(-18, pujaStartZ - 4);
+  const mainCeilLen = 141 - ceilStartZ;
+  const mainCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, mainCeilLen), MAT.ceilingDown);
+  mainCeil.rotation.x = Math.PI / 2;
+  mainCeil.position.set(69.06, 96, ceilStartZ + mainCeilLen / 2);
   rootGroup.add(mainCeil);
 
   // Vertical bulkhead face where 2nd floor ceiling drops from 96" -> 84" at z = 141
   addBox(rootGroup, -5, 84, 140.5, 148.125, 12, 1.0, MAT.soffitSide);
-  // Dropped 84" Ceiling (z = 141..177 — spans across BOTH Fridge & South Peninsula!)
   const dropCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, 36), MAT.ceilingDown);
   dropCeil.rotation.x = Math.PI / 2;
   dropCeil.position.set(69.06, 84, 159);
   rootGroup.add(dropCeil);
 
-  // Recessed Ceiling Can Fixtures (trim ring + warm LED lens)
+  // Recessed Ceiling Can Fixtures
   [[46, 95.8, 52], [94, 95.8, 52], [46, 95.8, 110], [94, 95.8, 110], [54, 83.8, 158], [104, 83.8, 158]].forEach(([lx, ly, lz]) => {
     const trim = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.6, 24), MAT.ceramicWhite);
     trim.rotation.x = Math.PI / 2; trim.position.set(lx, ly, lz); rootGroup.add(trim);
     const bulb = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), MAT.emissiveWarm);
     bulb.rotation.x = Math.PI / 2; bulb.position.set(lx, ly - 0.05, lz); rootGroup.add(bulb);
   });
-  addLabel('84" Dropped Ceiling (2nd Floor Starts Here)', 69, 88, 158, 'amber');
 
   // ==========================================================================
-  // 24" PUJA ENCLOSURE (Aligned Flush with Peninsula & 24" Cabinets — Zero Jut-Out!)
+  // 24" PUJA ENCLOSURE (Starts at pujaStartZ — Default -14" FLUSH WITH SITTING BAR!)
   // ==========================================================================
-  addBox(rootGroup, 0, 0, 24, 24, 96, 4, MAT.wall, 'puja');
-  addBox(rootGroup, 23.2, 0, 0, 1.3, 96, 24, MAT.pujaOak, 'puja');
-  addBox(rootGroup, 0, 0, 3, 23.2, 4, 19, MAT.toekick, 'puja');
-  addBox(rootGroup, 0, 4, 1, 23.2, 15, 23, MAT.pujaOak, 'puja');
-  addShakerDoor(rootGroup, 0, 4, 0.6, 23.2, 15, '-Z', MAT.pujaOak, MAT.pujaOakDark, 'horiz', 'puja');
-  addBox(rootGroup, 0, 19, 0, 24.5, 0.75, 24, MAT.dekton, 'puja');
-  addBox(rootGroup, 0.4, 19.75, 22.8, 22.8, 62, 1.2, MAT.pujaOak, 'puja');
+  const W = solveWestLayout();
+  const pz = pujaStartZ;
+  const divThick = W.zStart - (pz + 24);
+  addBox(rootGroup, 0, 0, pz + 24, 24, 96, divThick, MAT.wall, 'puja');
+  addBox(rootGroup, 23.2, 0, pz, 1.3, 96, 24, MAT.pujaOak, 'puja');
+  addBox(rootGroup, 0, 0, pz + 3, 23.2, 4, 19, MAT.toekick, 'puja');
+  addBox(rootGroup, 0, 4, pz + 1, 23.2, 15, 23, MAT.pujaOak, 'puja');
+  addShakerDoor(rootGroup, 0, 4, pz + 0.6, 23.2, 15, '-Z', MAT.pujaOak, MAT.pujaOakDark, 'horiz', 'puja');
+  addBox(rootGroup, 0, 19, pz, 24.5, 0.75, 24, MAT.dekton, 'puja');
+  addBox(rootGroup, 0.4, 19.75, pz + 22.8, 22.8, 62, 1.2, MAT.pujaOak, 'puja');
   for (let sx = 1.8; sx < 22.4; sx += 2.3) {
-    addBox(rootGroup, sx, 20.5, 22.2, 0.85, 60, 0.7, MAT.pujaOakDark, 'puja');
+    addBox(rootGroup, sx, 20.5, pz + 22.2, 0.85, 60, 0.7, MAT.pujaOakDark, 'puja');
   }
-  addBox(rootGroup, 1.2, 44, 12, 21.6, 1.4, 10.5, MAT.pujaOak, 'puja');
+  addBox(rootGroup, 1.2, 44, pz + 12, 21.6, 1.4, 10.5, MAT.pujaOak, 'puja');
   const diya = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 1.3, 1.5, 18), MAT.diyaGold);
-  diya.position.set(12, 20.6, 10); rootGroup.add(diya);
-  addLabel('24" Puja (Flush w/ Peninsula & Cabinets)', 12, 56, 6, 'amber');
+  diya.position.set(12, 20.6, pz + 10); rootGroup.add(diya);
 
   // ==========================================================================
-  // WEST WALL KITCHEN RUN (149" TOTAL: z = 28..177) — ARTISTIC (CUSTOM) vs ADVANCED (STANDARD 3" SKUs!)
+  // WEST WALL KITCHEN RUN (Dynamic from W.zStart..177 — ZERO FILLERS at -14"!)
   // ==========================================================================
-  const isAdv   = currentMaker === 'advanced';
-  const cookW   = 30;
-  const towerW  = currentPlan === 1 ? 24 : (currentPlan === 2 ? 30 : 0);
-  const repvW   = isAdv ? 1.5 : 0;      // Advanced uses 1.5" REPV3084 Fridge End Panel
-  const fillerW = isAdv ? 1.75 : 0;     // Advanced uses 1.75" scribed BF3/WF3 fillers on each end!
-  const flankW  = isAdv
-    ? (currentPlan === 1 ? 27 : (currentPlan === 2 ? 24 : 39))
-    : (149 - 36 - cookW - towerW) / 2;  // Artistic custom exact: 29.5", 26.5", 41.5"
-
-  const zStart  = 28;
+  const { isAdv, cookW, towerW, repvW, zStart, flankW, fillerW, upperW } = W;
   const zFlankN = zStart + fillerW;
   const zCook   = zFlankN + flankW;
   const zFlankS = zCook + cookW;
   const zFillS  = zFlankS + flankW;
   const zTower  = zFillS + fillerW;
   const zREPV   = zTower + towerW;
-  const zFridge = zREPV + repvW;        // Always 141.0" exact! (141 + 36 = 177" step!)
+  const zFridge = zREPV + repvW; // Always 141.0" exact! (141 + 36 = 177" step!)
 
   // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON WEST WALL
   addBox(rootGroup, 0, 36.0, zStart,      0.8, 18.2, (zCook - 3) - zStart, MAT.backsplash, 'countertop');
   addBox(rootGroup, 0, 36.0, zCook - 3,   0.8, 30.2, 36,                   MAT.backsplash, 'countertop');
   addBox(rootGroup, 0, 36.0, zFlankS + 3, 0.8, 18.2, zTower - (zFlankS + 3), MAT.backsplash, 'countertop');
 
-  // Countertop continuous across North flank + Cooktop + South flank (z = 28..zTower)
+  // Continuous Dekton Bering Countertop across flanks & cooktop
   addBox(rootGroup, 0, 34.5, zStart, 25.5, 1.5, zTower - zStart, MAT.dekton, 'countertop');
 
-  // 0) Advanced Cabinets North Scribe Fillers (1.75" BF3 base + 1.75" WF3 upper at Puja wall!)
-  if (isAdv) {
+  // 0) Advanced Cabinets North Scribe Fillers (ONLY added when fillerW > 0.05!)
+  if (isAdv && fillerW > 0.05) {
     addFiller(rootGroup, 0, 4,  zStart, 24.4, 30.5, fillerW, 'filler');
     addFiller(rootGroup, 0, 54, zStart, 13.4, 42.0, fillerW, 'filler');
   }
 
-  // 1) North Flanking Base + Wall Unit (Double doors open from the center outward!)
-  if (isAdv && currentPlan === 3) {
-    // 39" = B24 + 3DB15 standard 3"-increment combo!
-    addBaseCabinet(rootGroup, 0, zFlankN, 24, 24, '+X', 'flankBase');
-    addThreeDrawerBase(rootGroup, 0, zFlankN + 24, 15, 24, '+X', 'flankBase');
-  } else {
-    addBaseCabinet(rootGroup, 0, zFlankN, flankW, 24, '+X', 'flankBase');
+  // Helper to build flanking base (splits >36" into standard B24 + 3DBxx for Advanced!)
+  function buildFlankBase(zPos, mirror) {
+    if (isAdv && flankW > 36) {
+      const drwW = flankW - 24;
+      if (!mirror) {
+        addBaseCabinet(rootGroup, 0, zPos, 24, 24, '+X', 'flankBase');
+        addThreeDrawerBase(rootGroup, 0, zPos + 24, drwW, 24, '+X', 'flankBase');
+      } else {
+        addThreeDrawerBase(rootGroup, 0, zPos, drwW, 24, '+X', 'flankBase');
+        addBaseCabinet(rootGroup, 0, zPos + drwW, 24, 24, '+X', 'flankBase');
+      }
+    } else {
+      addBaseCabinet(rootGroup, 0, zPos, flankW, 24, '+X', 'flankBase');
+    }
   }
-  addWallCabinet(rootGroup, 0, 54, zFlankN, flankW - 3, isAdv ? 42 : 39.5, 13, '+X', 96, 'flankUpper');
+  function buildFlankUpper(zPos) {
+    const h = isAdv ? 42 : 39.5;
+    if (isAdv && upperW > 36) {
+      const w1 = 21, w2 = upperW - 21;
+      addWallCabinet(rootGroup, 0, 54, zPos, w1, h, 13, '+X', 96, 'flankUpper');
+      addWallCabinet(rootGroup, 0, 54, zPos + w1, w2, h, 13, '+X', 96, 'flankUpper');
+    } else {
+      addWallCabinet(rootGroup, 0, 54, zPos, upperW, h, 13, '+X', 96, 'flankUpper');
+    }
+  }
+
+  // 1) North Flanking Base + Wall Unit
+  buildFlankBase(zFlankN, false);
+  buildFlankUpper(zFlankN);
 
   // 2) 30" IMPULSE LABS COOKTOP + 2 DEEP 30" DRAWERS BELOW (2DB30)
   const matCab = xrayMode ? MAT.marineXray : MAT.marine;
@@ -1212,7 +1266,6 @@ function buildKitchen() {
   }
   addBox(rootGroup, 2.5, 29.5, zCook + 2.0, 19.5, 5.5, cookW - 4.0, MAT.battery, 'impulse');
 
-  // 30" Drawer Base Cabinet + Toekick LED
   addBox(rootGroup, 0, 0, zCook, 21.5, 4, cookW, MAT.toekick, 'below');
   addLEDStrip(rootGroup, 21.6, 3.6, zCook + 0.5, 0.5, 0.4, cookW - 1);
   addBox(rootGroup, 0, 4, zCook, 24, 30.5, 1.2, matCab, 'below');
@@ -1233,17 +1286,12 @@ function buildKitchen() {
   addBox(rootGroup, 14, 65.8, zCook + 4, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
   addBox(rootGroup, 14, 65.8, zCook + cookW - 8, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
 
-  // 3) South Flanking Base + Wall Unit (Double doors open from the center outward!)
-  if (isAdv && currentPlan === 3) {
-    addThreeDrawerBase(rootGroup, 0, zFlankS, 15, 24, '+X', 'flankBase');
-    addBaseCabinet(rootGroup, 0, zFlankS + 15, 24, 24, '+X', 'flankBase');
-  } else {
-    addBaseCabinet(rootGroup, 0, zFlankS, flankW, 24, '+X', 'flankBase');
-  }
-  addWallCabinet(rootGroup, 0, 54, zFlankS + 3, flankW - 3, isAdv ? 42 : 39.5, 13, '+X', 96, 'flankUpper');
+  // 3) South Flanking Base + Wall Unit
+  buildFlankBase(zFlankS, true);
+  buildFlankUpper(zFlankS + 3);
 
-  // 3b) Advanced Cabinets South Clearance Fillers (1.75" BF3 + 1.75" WF3 before Tower/Fridge!)
-  if (isAdv) {
+  // 3b) Advanced Cabinets South Clearance Fillers (ONLY added when fillerW > 0.05!)
+  if (isAdv && fillerW > 0.05) {
     addFiller(rootGroup, 0, 4,  zFillS, 24.4, 30.5, fillerW, 'filler');
     addFiller(rootGroup, 0, 54, zFillS, 13.4, 42.0, fillerW, 'filler');
   }
@@ -1449,20 +1497,20 @@ const CAM_PRESETS = {
 };
 
 function getInspectInfo(id) {
-  const isAdv = currentMaker === 'advanced';
+  const W = solveWestLayout();
+  const { isAdv, flankW, fillerW, upperW, westRun, baseSku, upperSku } = W;
   const towerW = currentPlan === 1 ? 24 : 30;
-  const flankW = isAdv
-    ? (currentPlan === 1 ? 27 : (currentPlan === 2 ? 24 : 39))
-    : (currentPlan === 1 ? 29.5 : (currentPlan === 2 ? 26.5 : 41.5));
   const makerLabel = isAdv ? 'Advanced Cabinets (Standard 3" SKUs)' : 'Artistic Kitchen — Crystal Current (Custom Frameless)';
 
   const catalog = {
     filler: {
       badge: 'Standard 3"-Increment Filler / End Panel',
-      title: 'Scribed Cabinet Filler Strip (BF3 / WF3) & Fridge Panel (REPV3084)',
-      dims: 'West Wall: 1.75" BF3/WF3 North + 1.75" BF3/WF3 South + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South',
-      desc: 'Because standard prefabricated cabinets come in 3" width increments (15", 18", 21", 24", 27", 30", 36"), these matching navy filler strips bridge the exact fractional inches cleanly and provide proper door-swing clearance.',
-      brands: 'Advanced Cabinets Stock SKUs: BF3 (3"×34.5" Base Filler scribed on-site), WF342 / WF330 (Wall Filler), REPV3084 / REPV3096 (trimmed to 84")'
+      title: fillerW > 0.05 ? 'Scribed Cabinet Filler Strip (BF3 / WF3) & Fridge Panel (REPV3084)' : 'Fridge End Panel (REPV3084) & East Corner Fillers (0" West Filler!)',
+      dims: fillerW > 0.05
+        ? `West Wall: ${fillerW}" BF3/WF3 North + ${fillerW}" BF3/WF3 South + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South`
+        : 'West Wall: 0" FILLERS (Exact 3" SKU fit!) + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South',
+      desc: 'Because standard prefabricated cabinets come in 3" width increments, aligning the Puja start flush with the Breakfast Bar seating edge (-14") eliminates West-wall fillers completely!',
+      brands: 'Advanced Cabinets Stock SKUs: BF3 (Base Filler), WF342/WF330 (Wall Filler), REPV3084 (1.5" Fridge End Panel)'
     },
     impulse: {
       badge: 'Battery Induction Cooktop',
@@ -1482,19 +1530,17 @@ function getInspectInfo(id) {
     },
     flankBase: {
       badge: 'Cooktop Flanking Base Cabinet',
-      title: isAdv
-        ? (currentPlan === 3 ? 'SKUs B24 + 3DB15 (39" Standard Combo)' : `SKU B${flankW} (or 3DB${flankW}) — ${flankW}" Standard Base`)
-        : `${flankW}" Custom Wide Double-Door Base Cabinet`,
-      dims: `${flankW}" W × 24" D × 34.5" H (Double doors open outward from center)`,
+      title: isAdv ? `SKU ${baseSku} — ${flankW}" Standard Base` : `${flankW}" Custom Wide Double-Door Base Cabinet`,
+      dims: `${flankW}" W × 24" D × 34.5" H • West Run: ${westRun}" (${fillerW > 0.05 ? fillerW + '" filler' : '0" West filler!'})`,
       desc: isAdv
-        ? `Standard 3"-increment base cabinet paired with a 1.75" BF3 filler to fit your exact 149" West wall.`
+        ? (fillerW > 0.05 ? `Standard 3"-increment cabinet paired with a ${fillerW}" BF3 filler.` : 'Exact zero-filler fit using standard 3"-increment SKUs!')
         : 'Exact custom width with zero fillers needed; center-opening double doors give full unobstructed cabinet access.',
       brands: makerLabel
     },
     flankUpper: {
       badge: 'Cooktop Flanking Wall Cabinet',
-      title: isAdv ? `SKU W${flankW - 3}42 — ${flankW - 3}"×42" Standard Upper` : `${(flankW - 3)}"×39.5" Custom Wall Cabinet`,
-      dims: `${(flankW - 3)}" W × 13" D × ${isAdv ? '42" H (flush to 96" ceiling!)' : '39.5" H + 2.5" flat top trim to 96"'}`,
+      title: isAdv ? `SKU ${upperSku} — ${upperW}"×42" Standard Upper` : `${upperW}"×39.5" Custom Wall Cabinet`,
+      dims: `${upperW}" W × 13" D × ${isAdv ? '42" H (flush to 96" ceiling!)' : '39.5" H + 2.5" flat top trim to 96"'}`,
       desc: 'Trimmed 3" neatly around the 36" pro overhang hood. Warm under-cabinet LED strip washes the Dekton Bering backsplash below.',
       brands: makerLabel
     },
@@ -1765,39 +1811,43 @@ const PLANS = {
 };
 
 function getActivePlans() {
+  const w1 = solveWestLayout(currentMaker, 1, pujaStartZ);
+  const w2 = solveWestLayout(currentMaker, 2, pujaStartZ);
+  const w3 = solveWestLayout(currentMaker, 3, pujaStartZ);
   if (currentMaker === 'advanced') {
+    const fNote = (w) => w.fillerW > 0.05 ? `${w.fillerW}" BF3 × 2` : '0" West Fillers!';
     return {
       1: {
-        title: 'Advanced Plan 1: B27 Flanks + OC2496 Tower (3.5" West Fillers)',
-        desc: '100% standard 3" SKUs fitted to your exact 149" West / 177" East room: 1.75" BF3 + B27 + 2DB30 + B27 + 1.75" BF3 + OC2496 + 1.5" REPV3084 + 36" Fridge (W361224 above).',
+        title: `Advanced Plan 1: ${w1.baseSku} Flanks + OC2496 (${fNote(w1)})`,
+        desc: `West Run ${w1.westRun}": ${w1.fillerW > 0.05 ? w1.fillerW + '" BF3 + ' : ''}${w1.baseSku} + 2DB30 + ${w1.baseSku}${w1.fillerW > 0.05 ? ' + ' + w1.fillerW + '" BF3' : ''} + OC2496 + 1.5" REPV3084 + 36" Fridge (W361224).`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: 1.75" BF3/WF3 North + 1.75" BF3/WF3 South + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner. Toggle "Highlight Fillers" to inspect!' },
-          { id: 'impulse', cam: 'cooktop', tag: '2DB30 + B27×2', name: '30" Impulse + B27 Flanks', desc: 'Standard B27 (or 3DB27) bases + W2442 uppers framing the 36" hood. Total counter next to range = 28.75" each side!' },
+          { id: 'filler', cam: 'cooktop', tag: w1.fillerW > 0.05 ? `${w1.fillerW}"×2 West` : '0" West Filler!', name: 'Filler & End Panel Schedule', desc: `West: ${w1.fillerW > 0.05 ? `${w1.fillerW}" BF3/WF3 each end` : 'ZERO West fillers!'} + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner.` },
+          { id: 'impulse', cam: 'cooktop', tag: `2DB30 + ${w1.baseSku}`, name: `30" Impulse + ${w1.flankW}" Flanks`, desc: `Standard ${w1.baseSku} bases + ${w1.upperSku} uppers framing the 36" hood.` },
           { id: 'microwave', cam: 'microwave', tag: 'SKU OC2496', name: '24" Speed Oven Tower (OC2496)', desc: 'Standard 24"×96" oven cabinet housing a chest-height 24" Combined Speed Oven (MW + Air Fry).' },
-          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer Base (East Wall)', desc: '3DB36 + 2.875" BF3 corner filler uses the reclaimed East space flush to the step, topped with W3630 under 84" ceiling.' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer Base (East Wall)', desc: '3DB36 + 2.875" BF3 corner filler uses the reclaimed East space flush to the step, topped with W3630.' },
           { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: 'Standard 36" Farmhouse Sink Base + TB18 trash + B06 pullout + 3" BF3 corner filler.' },
           { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'Tucked beside Instant Pot on South Peninsula (BBC45L + B21 + 3/8" scribe).' },
-          { id: 'bar', cam: 'bar', tag: 'B18+B24+BBC45', name: 'Breakfast Bar (3 High Stools)', desc: '67" Dekton Bering overhang (no skirting) over standard B18 + B24 + BBC45L base run.' },
+          { id: 'bar', cam: 'bar', tag: 'Aligned w/ Puja', name: 'Breakfast Bar (3 High Stools)', desc: '67" Dekton Bering overhang (-14" North line, aligned dead flush with Puja start!).' },
         ]
       },
       2: {
-        title: 'Advanced Plan 2: B24 Flanks + OC3096 Tower (3.5" West Fillers)',
-        desc: 'Standard 3" SKUs inside 149" exact: 1.75" BF3 + B24 + 2DB30 + B24 + 1.75" BF3 + OC3096 (30" Speed Oven Tower!) + 1.5" REPV3084 + 36" Fridge (W361224 above).',
+        title: `Advanced Plan 2: ${w2.baseSku} Flanks + OC3096 (${fNote(w2)})`,
+        desc: `West Run ${w2.westRun}": ${w2.fillerW > 0.05 ? w2.fillerW + '" BF3 + ' : ''}${w2.baseSku} + 2DB30 + ${w2.baseSku}${w2.fillerW > 0.05 ? ' + ' + w2.fillerW + '" BF3' : ''} + OC3096 + 1.5" REPV3084 + 36" Fridge (W361224).`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: two 1.75" BF3/WF3 fillers + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner.' },
+          { id: 'filler', cam: 'cooktop', tag: w2.fillerW > 0.05 ? `${w2.fillerW}"×2 West` : '0" West Filler!', name: 'Filler & End Panel Schedule', desc: `West: ${w2.fillerW > 0.05 ? `${w2.fillerW}" BF3/WF3 each end` : 'ZERO West fillers!'} + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner.` },
           { id: 'microwave', cam: 'microwave', tag: 'SKU OC3096', name: '30" Speed Oven Tower (OC3096)', desc: 'Full 30"×96" standard oven cabinet (fits Fulgor Milano, Advantium, Bosch 30" Speed Ovens).' },
-          { id: 'impulse', cam: 'cooktop', tag: '2DB30 + B24×2', name: '30" Impulse + B24 Flanks', desc: 'Standard B24 bases + W2142 uppers framing the 36" hood (25.75" counter on each side!).' },
+          { id: 'impulse', cam: 'cooktop', tag: `2DB30 + ${w2.baseSku}`, name: `30" Impulse + ${w2.flankW}" Flanks`, desc: `Standard ${w2.baseSku} bases + ${w2.upperSku} uppers framing the 36" hood.` },
           { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer Base (East Wall)', desc: 'Huge 3DB36 drawer bank + 2.875" BF3 corner filler under W3630.' },
           { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: 'Standard 36" Farmhouse Sink Base + TB18 + B06 + 3" BF3.' },
           { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula appliance hub right under the East upper cabinet.' },
         ]
       },
       3: {
-        title: 'Advanced Plan 3: MEGA 39" Flanks (B24+3DB15) + OC3084 Across Fridge',
-        desc: '149" West Wall: 1.75" BF3 + B24+3DB15 (39") + 2DB30 + 3DB15+B24 (39") + 1.75" BF3 + 1.5" REPV3084 + 36" Fridge. Standard 84"-high OC3084 tower goes directly across from the fridge!',
+        title: `Advanced Plan 3: ${w3.flankW}" MEGA Flanks + OC3084 Across Fridge (${fNote(w3)})`,
+        desc: `West Run ${w3.westRun}": ${w3.baseSku} (${w3.flankW}") + 2DB30 + ${w3.baseSku} (${w3.flankW}") + 1.5" REPV3084 + 36" Fridge. Standard 84"-high OC3084 tower sits directly across from the fridge!`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: two 1.75" BF3/WF3 fillers + 1.5" REPV3084. East: 3" BF3 North corner + 1.625" WF3 upper scribe beside W2430.' },
-          { id: 'impulse', cam: 'cooktop', tag: '39" EACH SIDE!', name: '30" Impulse + B24/3DB15 Flanks', desc: '40.75" of counter on BOTH sides! W3642 uppers frame the 36" hood.' },
+          { id: 'filler', cam: 'cooktop', tag: w3.fillerW > 0.05 ? `${w3.fillerW}"×2 West` : '0" West Filler!', name: 'Filler & End Panel Schedule', desc: `West: ${w3.fillerW > 0.05 ? `${w3.fillerW}" BF3/WF3 each end` : 'ZERO West fillers!'} + 1.5" REPV3084. East: 3" BF3 North + 1.625" WF3 upper.` },
+          { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" EACH SIDE!`, name: `30" Impulse + ${w3.baseSku} Flanks`, desc: `${w3.flankW}" of counter on BOTH sides! ${w3.upperSku} uppers frame the 36" hood.` },
           { id: 'microwave', cam: 'microwave', tag: 'SKU OC3084', name: '30" Tower Across Fridge (OC3084)', desc: 'Standard 84"-high oven cabinet fits your 84" dropped ceiling with zero cutting!' },
           { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'Right next to the OC3084 Speed Oven tower on the South Peninsula.' },
           { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering overhang with 3 high stools & zero skirting.' },
@@ -1805,7 +1855,43 @@ function getActivePlans() {
       }
     };
   }
-  return PLANS;
+  return {
+    1: { ...PLANS[1], title: `Artistic Plan 1: ${w1.flankW}" Flanks + 24" Speed Oven Tower`, desc: `West Run ${w1.westRun}": ${w1.flankW}" + 30" Impulse + ${w1.flankW}" + 24" Tower + 36" Fridge (custom frameless, zero fillers).` },
+    2: { ...PLANS[2], title: `Artistic Plan 2: ${w2.flankW}" Flanks + 30" Speed Oven Tower`, desc: `West Run ${w2.westRun}": ${w2.flankW}" + 30" Impulse + ${w2.flankW}" + 30" Tower + 36" Fridge (custom frameless, zero fillers).` },
+    3: { ...PLANS[3], title: `Artistic Plan 3: ${w3.flankW}" MEGA Flanks + 30" Tower Across Fridge`, desc: `West Run ${w3.westRun}": ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge; 30" Speed Oven tower sits across from Fridge.` },
+  };
+}
+
+function updateDynamicLabels() {
+  const isAdv = currentMaker === 'advanced';
+  const w1 = solveWestLayout(currentMaker, 1, pujaStartZ);
+  const w2 = solveWestLayout(currentMaker, 2, pujaStartZ);
+  const w3 = solveWestLayout(currentMaker, 3, pujaStartZ);
+  const wCur = solveWestLayout(currentMaker, currentPlan, pujaStartZ);
+
+  document.getElementById('opt-1').textContent = isAdv ? `1: ${w1.baseSku} + OC2496` : `1: ${w1.flankW}" Flanks + 24" Tower`;
+  document.getElementById('opt-2').textContent = isAdv ? `2: ${w2.baseSku} + OC3096` : `2: ${w2.flankW}" Flanks + 30" Tower`;
+  document.getElementById('opt-3').textContent = isAdv ? `3: ${w3.flankW}" Flanks + OC3084` : `3: ${w3.flankW}" Flanks + East Tower`;
+
+  const alignedBar = Math.abs(pujaStartZ - (-14)) < 0.01;
+  const alignedCab = Math.abs(pujaStartZ - 0) < 0.01;
+  document.getElementById('puja-align-bar').classList.toggle('active', alignedBar);
+  document.getElementById('puja-align-cab').classList.toggle('active', alignedCab);
+  document.getElementById('puja-slider').value = pujaStartZ;
+
+  const fillerTxt = isAdv ? (wCur.fillerW > 0.05 ? `${wCur.fillerW}"×2 West Fillers` : '0" West Fillers!') : 'Custom Exact';
+  document.getElementById('puja-pos-label').textContent = `${alignedBar ? 'Flush w/ Bar (-14")' : (pujaStartZ + '"')} • ${fillerTxt}`;
+  document.getElementById('west-run-summary').innerHTML = `• West Kitchen Run: <b>${wCur.westRun}"</b> (Puja starts at <b>${pujaStartZ}"</b>)`;
+}
+
+function setPujaPosition(zVal) {
+  pujaStartZ = Number(zVal);
+  CAM_PRESETS.puja.target = [12, 34, pujaStartZ + 12];
+  CAM_PRESETS.puja.pos = [22, 46, pujaStartZ - 48];
+  buildKitchen();
+  updateDynamicLabels();
+  showInspector(focusedZone);
+  renderSidebar();
 }
 
 function renderSidebar() {
@@ -1844,20 +1930,15 @@ function switchMaker(maker) {
   document.getElementById('leg-filler').classList.toggle('hidden', !isAdv);
   document.getElementById('sidebar-heading').textContent = isAdv ? 'Standard SKU + Filler Schedule' : 'Custom Placement & Specs';
   document.getElementById('header-sub').textContent = isAdv
-    ? 'Advanced Cabinets • Standard 3"-Increment SKUs fitted to your exact 149"/177" room • Toggle "Highlight Fillers" to inspect'
+    ? 'Advanced Cabinets • Standard 3"-Increment SKUs fitted to your exact kitchen dimensions • Toggle "Highlight Fillers"'
     : 'Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths, Zero Fillers) • Click any cabinet for specs';
 
-  // Update Plan button labels per Maker
-  document.getElementById('opt-1').textContent = isAdv ? '1: B27 Flanks + OC2496' : '1: 29.5" Flanks + 24" Tower';
-  document.getElementById('opt-2').textContent = isAdv ? '2: B24 Flanks + OC3096' : '2: 26.5" Flanks + 30" Tower';
-  document.getElementById('opt-3').textContent = isAdv ? '3: 39" Flanks + OC3084 East' : '3: 41.5" Flanks + East Tower';
-
-  // Apply maker's default finish color automatically (user can still override via palette!)
   if (isAdv) setCabinetColor('#15294a', 'Advanced Deep Navy');
   else setCabinetColor('#1e3a63', 'Crystal Marine');
   updateSwatchBorders('.cab-swatch', isAdv ? '#15294a' : '#1e3a63', 'border-sky-400');
 
   buildKitchen();
+  updateDynamicLabels();
   showInspector(null);
   renderSidebar();
 }
@@ -1873,10 +1954,14 @@ function updateSwatchBorders(selector, activeHex, ringClass) {
 }
 
 // ============================================================================
-// 6. UI CONTROLS (Maker Tabs, Plan Selector, Fillers, Color Palettes)
+// 6. UI CONTROLS (Maker Tabs, Plan Selector, Puja Slider, Fillers, Color Palettes)
 // ============================================================================
 document.getElementById('maker-artistic').addEventListener('click', () => switchMaker('artistic'));
 document.getElementById('maker-advanced').addEventListener('click', () => switchMaker('advanced'));
+
+document.getElementById('puja-align-bar').addEventListener('click', () => setPujaPosition(-14));
+document.getElementById('puja-align-cab').addEventListener('click', () => setPujaPosition(0));
+document.getElementById('puja-slider').addEventListener('input', (e) => setPujaPosition(e.target.value));
 
 document.getElementById('btn-fillers').addEventListener('click', (e) => {
   highlightFillers = !highlightFillers;
@@ -1914,6 +1999,7 @@ document.getElementById('puja-custom').addEventListener('input', (e) => {
     focusedZone = null;
     [1, 2, 3].forEach(k => document.getElementById('opt-' + k).classList.toggle('active', k === n));
     buildKitchen();
+    updateDynamicLabels();
     showInspector(null);
     renderSidebar();
   });
@@ -2039,6 +2125,7 @@ function animate() {
 }
 
 buildKitchen();
+updateDynamicLabels();
 renderSidebar();
 animate();
 </script>
