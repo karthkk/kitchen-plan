@@ -78,12 +78,13 @@
       <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Battery Cutaway</button>
       <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">LED Strips: ON</button>
       <button id="btn-light" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Evening Mood</button>
-      <a href="./index.html" download="index.html" class="pill text-xs px-2.5 py-1 rounded-md border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/70 cursor-pointer">Download HTML</a>
+      <button id="btn-sidebar" class="pill active text-xs px-2.5 py-1 rounded-md border border-sky-500/60 bg-slate-800 hover:bg-slate-700 cursor-pointer">Hide Panel</button>
+      <a href="./index.html" download="index.html" class="hidden sm:inline-block pill text-xs px-2.5 py-1 rounded-md border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/70 cursor-pointer">Download HTML</a>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <div class="flex flex-1 min-h-0 overflow-hidden">
+  <div class="relative flex flex-1 min-h-0 overflow-hidden">
     <!-- 3D Viewport -->
     <div id="viewport">
       <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
@@ -108,8 +109,8 @@
         <button id="zoom-reset" title="Reset View" class="w-9 h-8 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center shadow-md cursor-pointer">1:1</button>
       </div>
 
-      <!-- Material Legend -->
-      <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg border border-slate-700/80 bg-slate-900/85 backdrop-blur text-xs text-slate-300 z-20">
+      <!-- Material Legend (desktop/tablet) -->
+      <div class="hidden md:flex absolute bottom-3 left-3 flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg border border-slate-700/80 bg-slate-900/85 backdrop-blur text-xs text-slate-300 z-20">
         <span class="flex items-center gap-1.5"><span id="leg-cab-dot" class="w-3 h-3 rounded-sm border border-white/20" style="background:#1e3a63"></span><span id="leg-cab-name">Matte Marine Dalton (Artistic)</span></span>
         <span id="leg-filler" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-amber-300/60" style="background:#f59e0b"></span>Standard SKU Fillers (BF3/WF3)</span>
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#eef1f4"></span>Dekton Bering</span>
@@ -118,7 +119,7 @@
       </div>
 
       <!-- Click-to-Inspect Card (updates when clicking ANY cabinet or appliance in 3D!) -->
-      <div id="inspector-card" class="absolute bottom-3 right-3 w-80 max-w-[92%] px-4 py-3 rounded-xl border border-slate-700 bg-slate-900/94 backdrop-blur-md text-xs z-20 shadow-2xl">
+      <div id="inspector-card" class="absolute bottom-3 right-3 w-72 sm:w-80 max-w-[92%] px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/94 backdrop-blur-md text-xs z-20 shadow-2xl">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div id="insp-badge" class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Click any cabinet or appliance</div>
@@ -135,8 +136,12 @@
       </div>
     </div>
 
-    <!-- Right Sidebar -->
-    <aside class="w-84 max-w-[330px] shrink-0 border-l border-slate-700/80 bg-slate-900 flex flex-col overflow-hidden z-20">
+    <!-- Right Sidebar (Overlay Drawer on mobile, Collapsible Panel on desktop!) -->
+    <aside id="right-sidebar" class="fixed md:static inset-y-0 right-0 w-[86vw] max-w-[330px] shrink-0 border-l border-slate-700/80 bg-slate-900 flex flex-col overflow-hidden z-30 shadow-2xl md:shadow-none">
+      <div class="md:hidden flex items-center justify-between px-3.5 py-2 border-b border-slate-700 bg-slate-950">
+        <span class="text-xs font-semibold text-slate-200">Colors, Specs &amp; Zones</span>
+        <button id="btn-sidebar-close" class="text-xs px-2 py-1 rounded border border-slate-700 bg-slate-800 text-slate-200 cursor-pointer">Close &times;</button>
+      </div>
       <!-- Live Color Palette Pickers (Cabinets + Puja Wood) -->
       <div class="px-3.5 py-2.5 border-b border-slate-700/80 bg-slate-950/40 space-y-2">
         <div>
@@ -2021,6 +2026,7 @@ function renderSidebar() {
       focusedZone = (focusedZone === z.id) ? null : z.id;
       showInspector(focusedZone);
       if (focusedZone) flyTo(z.cam);
+      if (window.innerWidth < 768) { sidebarOpen = false; applySidebarState(); }
       renderSidebar();
     });
     list.appendChild(btn);
@@ -2147,8 +2153,27 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
   });
 });
 
+// Sidebar Collapse / Mobile Overlay Drawer Toggle
+let sidebarOpen = window.innerWidth >= 768;
+function applySidebarState() {
+  const aside = document.getElementById('right-sidebar');
+  const btn = document.getElementById('btn-sidebar');
+  aside.classList.toggle('hidden', !sidebarOpen);
+  btn.classList.toggle('active', sidebarOpen);
+  btn.textContent = sidebarOpen ? 'Hide Panel' : 'Colors & Specs';
+  // Resize 3D canvas immediately after layout shift
+  requestAnimationFrame(() => {
+    camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+}
+document.getElementById('btn-sidebar').addEventListener('click', () => { sidebarOpen = !sidebarOpen; applySidebarState(); });
+document.getElementById('btn-sidebar-close').addEventListener('click', () => { sidebarOpen = false; applySidebarState(); });
+applySidebarState();
+
 window.addEventListener('resize', () => {
-  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(container.clientWidth, container.clientHeight);
 });
