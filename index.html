@@ -89,6 +89,7 @@
         <button data-cam="rotimatic" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">4D Rotimatic</button>
         <button data-cam="bar" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Breakfast Bar</button>
         <button data-cam="sink" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Chrome Sink</button>
+        <button data-cam="cuttingBoard" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Cutting Board</button>
         <button data-cam="microwave" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Speed Oven</button>
         <button data-cam="puja" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">24" Puja</button>
         <button data-cam="top" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Top-Down</button>
@@ -177,6 +178,18 @@
             <label title="Custom Wood Floor Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
               +<input id="wood-custom" type="color" value="#c9a982" class="opacity-0 absolute inset-0 cursor-pointer" />
             </label>
+          </div>
+        </div>
+        <!-- Wet Cutting Board Drying Cabinet Options (#2 Open Cubby vs #3 Ventilated Brass Mesh Door) -->
+        <div class="pt-1 border-t border-slate-800">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Wet Cutting Board (9" E-B1)</span>
+            <span id="cb-mode-label" class="text-emerald-300 font-normal normal-case">#2 Open Cubby</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-cb="closed" class="cb-btn pill text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">Closed</button>
+            <button data-cb="open" class="cb-btn pill active text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">#2 Open Cubby</button>
+            <button data-cb="mesh" class="cb-btn pill text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">#3 Brass Mesh</button>
           </div>
         </div>
       </div>
@@ -655,7 +668,37 @@ const MAT = {
   ledStrip: new THREE.MeshBasicMaterial({ color: 0xffe8b3 }),
   sunBeam: new THREE.MeshBasicMaterial({ color: 0xfff7d6, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }),
   gardenBack: new THREE.MeshBasicMaterial({ map: gardenBackdropTex }),
+  boardWalnut: new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.58, metalness: 0.02 }),
+  boardSlate: new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.65, metalness: 0.05 }),
+  brassMesh: new THREE.MeshStandardMaterial({
+    map: makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      // Dark semi-transparent backing so mesh reads crisply against interior
+      ctx.fillStyle = 'rgba(18, 22, 28, 0.36)';
+      ctx.fillRect(0, 0, w, h);
+      // Woven brushed-brass diagonal grille bars
+      ctx.strokeStyle = '#d4af5a';
+      ctx.lineWidth = 4.2;
+      const step = 16;
+      for (let i = -h; i < w + h; i += step) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i + h, 0); ctx.lineTo(i, h); ctx.stroke();
+      }
+      // Subtle highlight dots at wire intersections
+      ctx.fillStyle = '#f3d98b';
+      for (let x = 0; x <= w; x += step) {
+        for (let y = 0; y <= h; y += step) {
+          ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        }
+      }
+    }, 1.4, 5.2),
+    transparent: true,
+    roughness: 0.32,
+    metalness: isMobile ? 0.45 : 0.80,
+    side: THREE.DoubleSide
+  }),
 };
+let cuttingBoardMode = 'open'; // 'closed' | 'open' (#2 Open Drying Cubby) | 'mesh' (#3 Ventilated Brass Mesh Door)
 
 // ============================================================================
 // 3. GEOMETRY BUILDERS
@@ -1212,6 +1255,126 @@ function addLabel(text, x, y, z, style = '') {
   labelAnchors.push({ text, pos: new THREE.Vector3(x, y, z), style });
 }
 
+// Wet Cutting Board Drying Cabinet (E-B1: 9" Artistic / 6" Advanced)
+// Modes: 'closed' (standard door) | 'open' (#2 Open Drying Cubby) | 'mesh' (#3 Ventilated Brass Mesh Door)
+function addCuttingBoardCabinet(parent, zStart, width, mode) {
+  const xFront = 114.125, yBot = 4, D = 24, H = 30.5;
+  if (mode === 'closed') {
+    addBox(parent, xFront, yBot, zStart, D, H, width, MAT.marine, 'cuttingBoard');
+    addShakerDoor(parent, 113.7, yBot, zStart, width, H, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'cuttingBoard');
+    return;
+  }
+
+  // Hollow carcass (0.75" walls) with warm Aged Cedar oak interior lining so open/mesh airflow looks bespoke!
+  const t = 0.75;
+  const inMat = MAT.pujaWood;
+  // Outer Azul Marino shell walls + Aged Cedar inner skins
+  addBox(parent, xFront, yBot, zStart, D, H, t, MAT.marine, 'cuttingBoard');                     // North outer side
+  addBox(parent, xFront, yBot, zStart + width - t, D, H, t, MAT.marine, 'cuttingBoard');         // South outer side
+  addBox(parent, xFront, yBot, zStart + t, D, t, width - t * 2, inMat, 'cuttingBoard');          // Bottom floor
+  addBox(parent, xFront, yBot + H - t, zStart + t, D, t, width - t * 2, inMat, 'cuttingBoard');  // Top ceiling
+  addBox(parent, xFront + D - t, yBot + t, zStart + t, t, H - t * 2, width - t * 2, inMat, 'cuttingBoard'); // Back wall
+  // Thin Aged Cedar inner side liners
+  addBox(parent, xFront + 0.15, yBot + t, zStart + t, D - t - 0.15, H - t * 2, 0.2, inMat, 'cuttingBoard');
+  addBox(parent, xFront + 0.15, yBot + t, zStart + width - t - 0.2, D - t - 0.15, H - t * 2, 0.2, inMat, 'cuttingBoard');
+
+  // Removable Brushed Stainless Steel Drip Tray at bottom of cubby
+  const innerW = width - t * 2 - 0.5;
+  const trayZ = zStart + t + 0.25;
+  addBox(parent, xFront + 0.6, yBot + t, trayZ, D - 2.0, 0.45, innerW, MAT.steel, 'cuttingBoard');
+  // Raised drip lip along front of stainless tray
+  addBox(parent, xFront + 0.6, yBot + t + 0.45, trayZ, 0.35, 0.55, innerW, MAT.chrome, 'cuttingBoard');
+
+  // Chrome Vertical Wire Dividers (U-hoops separating wet boards for airflow on both sides!)
+  const numDiv = width >= 8 ? 2 : 1;
+  for (let i = 1; i <= numDiv; i++) {
+    const dz = zStart + t + (width - t * 2) * (i / (numDiv + 1));
+    // Vertical front & rear posts + top horizontal wire rail
+    addBox(parent, xFront + 2.2, yBot + t + 0.45, dz - 0.12, 0.24, 15.5, 0.24, MAT.chrome, 'cuttingBoard');
+    addBox(parent, xFront + D - 4.0, yBot + t + 0.45, dz - 0.12, 0.24, 15.5, 0.24, MAT.chrome, 'cuttingBoard');
+    addBox(parent, xFront + 2.2, yBot + t + 15.95, dz - 0.12, D - 6.0, 0.24, 0.24, MAT.chrome, 'cuttingBoard');
+  }
+
+  // Realistic Upright Drying Cutting Boards standing on edge inside the wire slots!
+  // 1) Thick End-Grain Walnut Wood Cutting Board (drying vertically in Slot 1)
+  const b1Z = zStart + t + (width >= 8 ? 0.9 : 0.7);
+  addBox(parent, xFront + 1.8, yBot + t + 0.5, b1Z, 19.0, 17.5, 1.15, MAT.boardWalnut, 'cuttingBoard');
+  // Subtle light-oak accent stripe along the front edge of the wood board
+  addBox(parent, xFront + 1.75, yBot + t + 1.5, b1Z + 0.22, 0.12, 15.5, 0.7, MAT.stoolSeat, 'cuttingBoard');
+
+  // 2) Slim Slate Composite (Epicurean) Cutting Board in Slot 2
+  const b2Z = zStart + t + (width >= 8 ? 3.8 : 2.7);
+  addBox(parent, xFront + 2.6, yBot + t + 0.5, b2Z, 17.5, 14.8, 0.42, MAT.boardSlate, 'cuttingBoard');
+
+  // 3) Third thin baking sheet / small board if full 9" width
+  if (width >= 8) {
+    const b3Z = zStart + t + 5.9;
+    addBox(parent, xFront + 3.2, yBot + t + 0.5, b3Z, 18.0, 16.0, 0.28, MAT.steel, 'cuttingBoard');
+  }
+
+  // If mode === 'mesh' (#3 Ventilated Brass Mesh Door): add Shaker Frame + Perforated Brass Mesh Panel + Pull!
+  if (mode === 'mesh') {
+    const g = new THREE.Group();
+    const thick = 0.85;
+    const isAdv = currentMaker === 'advanced';
+    const rail = Math.min(isAdv ? 2.1 : 1.75, width * 0.24);
+    const gap = isAdv ? 0.22 : 0.16;
+    const w = width - gap * 2;
+    const h = H - gap * 2;
+
+    // 4-piece Azul Marino Shaker outer frame
+    const topR = new THREE.Mesh(new THREE.BoxGeometry(w, rail, thick), MAT.marine);
+    topR.position.set(0, h / 2 - rail / 2, 0);
+    const botR = new THREE.Mesh(new THREE.BoxGeometry(w, rail, thick), MAT.marine);
+    botR.position.set(0, -h / 2 + rail / 2, 0);
+    const leftS = new THREE.Mesh(new THREE.BoxGeometry(rail, h - rail * 2, thick), MAT.marine);
+    leftS.position.set(-w / 2 + rail / 2, 0, 0);
+    const rightS = new THREE.Mesh(new THREE.BoxGeometry(rail, h - rail * 2, thick), MAT.marine);
+    rightS.position.set(w / 2 - rail / 2, 0, 0);
+    [topR, botR, leftS, rightS].forEach(p => { registerMesh(p, 'cuttingBoard'); g.add(p); });
+
+    // Ventilated Brushed-Brass Perforated Mesh Center Insert
+    const innerMeshW = Math.max(0.6, w - rail * 1.9);
+    const innerMeshH = Math.max(1.0, h - rail * 1.9);
+    const meshPanel = new THREE.Mesh(new THREE.PlaneGeometry(innerMeshW, innerMeshH), MAT.brassMesh);
+    meshPanel.position.set(0, 0, 0.05);
+    registerMesh(meshPanel, 'cuttingBoard');
+    g.add(meshPanel);
+
+    // Subtle brushed brass inner bead framing the mesh grille
+    const beadT = 0.22;
+    const bTop = new THREE.Mesh(new THREE.BoxGeometry(innerMeshW + beadT * 2, beadT, 0.3), MAT.brass);
+    bTop.position.set(0, innerMeshH / 2 + beadT / 2, 0.12);
+    const bBot = new THREE.Mesh(new THREE.BoxGeometry(innerMeshW + beadT * 2, beadT, 0.3), MAT.brass);
+    bBot.position.set(0, -innerMeshH / 2 - beadT / 2, 0.12);
+    const bL = new THREE.Mesh(new THREE.BoxGeometry(beadT, innerMeshH, 0.3), MAT.brass);
+    bL.position.set(-innerMeshW / 2 - beadT / 2, 0, 0.12);
+    const bR = new THREE.Mesh(new THREE.BoxGeometry(beadT, innerMeshH, 0.3), MAT.brass);
+    bR.position.set(innerMeshW / 2 + beadT / 2, 0, 0.12);
+    [bTop, bBot, bL, bR].forEach(b => g.add(b));
+
+    // Brushed Brass vertical pull on right stile
+    const len = 6.5;
+    const pullG = new THREE.Group();
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, len, 10), MAT.brass);
+    bar.position.z = thick / 2 + 1.0;
+    pullG.add(bar);
+    [-len * 0.38, len * 0.38].forEach(off => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.0, 8), MAT.brass);
+      post.rotation.x = Math.PI / 2;
+      post.position.set(0, off, thick / 2 + 0.5);
+      pullG.add(post);
+    });
+    pullG.position.set(w / 2 - rail * 0.55, 0, 0);
+    g.add(pullG);
+
+    // Orient facing -X at x = 113.7
+    g.rotation.y = -Math.PI / 2;
+    g.position.set(113.7, yBot + H / 2, zStart + width / 2);
+    parent.add(g);
+  }
+}
+
 function buildKitchen() {
   scene.remove(rootGroup);
   rootGroup = new THREE.Group();
@@ -1475,17 +1638,18 @@ function buildKitchen() {
   addBox(rootGroup, 116.5, 0, 25.5, 21.6, 4, eastRunLen, MAT.toekick, 'sink');
   addLEDStrip(rootGroup, 116.0, 3.6, 26, 0.5, 0.4, eastRunLen - 1);
   // Base cabinet boxes split around the 36" lowered Apron-Front Sink Base (z = 52.5..88.5)!
-  addBox(rootGroup, 114.125, 4, 25.5, 24, 30.5, 27.0, MAT.marine, 'trash');
+  // 18" Trash Pull-Out box (z = 34.5..52.5); 9" (or 6" Adv) Cutting Board Drying Bay (E-B1) built separately!
+  addBox(rootGroup, 114.125, 4, 34.5, 24, 30.5, 18.0, MAT.marine, 'trash');
   addBox(rootGroup, 114.125, 4, 52.5, 24, 22.8, 36.0, MAT.marine, 'sink');
   addBox(rootGroup, 114.125, 4, 88.5, 24, 30.5, eastRunLen - 63.0, MAT.marine, 'prepBar');
 
   if (isAdv) {
-    // Advanced Cabinets: 3" Corner Filler (BF3) + B06 (6" pull-out) + TB18 (18" Trash) = 27" exact!
+    // Advanced Cabinets: 3" Corner Filler (BF3) + 6" Cutting Board Bay + TB18 (18" Trash) = 27" exact!
     addFiller(rootGroup, 113.7, 4, 25.5, 24.4, 30.5, 3.0, 'filler');
-    addShakerDoor(rootGroup, 113.7, 4, 28.5, 6,  30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
+    addCuttingBoardCabinet(rootGroup, 28.5, 6, cuttingBoardMode);
     addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
   } else {
-    addShakerDoor(rootGroup, 113.7, 4, 25.5, 9,  30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
+    addCuttingBoardCabinet(rootGroup, 25.5, 9, cuttingBoardMode);
     addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
   }
   // LOWERED Sink Base Doors (y = 4..26.3 — FSB36 for Advanced / Custom Sink Base for Artistic)
@@ -1608,6 +1772,7 @@ const CAM_PRESETS = {
   rotimatic: { pos: [98, 56, 108],  target: [110, 42, 162] }, // South Peninsula: 4D Rotimatic + Instant Pot!
   bar:       { pos: [88, 54, -74],  target: [104, 30, -4] },
   sink:      { pos: [66, 48, 72],   target: [122, 36, 70] },
+  cuttingBoard: { pos: [70, 29, 38], target: [118, 19, 30] },
   microwave: { pos: [104, 56, 128], target: [16, 48, 126] },
   puja:      { pos: [34, 48, -76],  target: [32, 24, -10] },
   top:       { pos: [69, 285, 92],  target: [69, 20, 91] },
@@ -1699,6 +1864,17 @@ function getInspectInfo(id) {
       dims: '36" W × 22.5" D × 9.2" Deep Tub • Flush w/ Counter • Lowered 22.3" Doors Below',
       desc: 'Polished chrome/stainless front apron is proudly visible below the flush Dekton Bering counter, with lowered double doors underneath.',
       brands: 'Sink: Kohler Vault K-3943 / Ruvati RVH9300 / Kraus Kore 36" • Base: ' + (isAdv ? 'Advanced SKU FSB36' : 'Crystal Custom Apron Sink Base')
+    },
+    cuttingBoard: {
+      badge: cuttingBoardMode === 'open' ? 'Option #2: Open Drying Cubby' : (cuttingBoardMode === 'mesh' ? 'Option #3: Ventilated Brass Mesh' : 'Standard Closed Tray Cabinet'),
+      title: (isAdv ? '6"' : '9"') + ' Wet Cutting Board & Tray Cabinet (E-B1)',
+      dims: (isAdv ? '6"' : '9"') + ' W × 24" D × 34.5" H • Aged Cedar Interior + Removable Stainless Drip Tray',
+      desc: cuttingBoardMode === 'open'
+        ? 'Doorless open-front drying cubby lined in Aged Cedar oak with chrome vertical wire dividers and a removable stainless steel drip tray. Maximum airflow so wet wood boards dry upright without warping.'
+        : (cuttingBoardMode === 'mesh'
+          ? 'Custom Dalton Shaker frame with a brushed-brass perforated mesh grille insert. Hides boards behind a matching cabinet door while letting moisture vent out cleanly over a waterproof stainless drip tray.'
+          : 'Standard solid closed door with vertical tray dividers (best for dry boards; pair with a workstation sink roll-up drying rack first).'),
+      brands: 'Crystal Cabinets Custom Open/Mesh Unit + Rev-A-Shelf Chrome Tray Dividers (596-12CR) + Custom Stainless Drip Liner'
     },
     dishwasher: {
       badge: 'Dishwasher',
@@ -2145,6 +2321,22 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
     document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     flyTo(btn.dataset.cam);
+  });
+});
+
+// Wet Cutting Board Drying Cabinet Toggle (#2 Open Cubby vs #3 Ventilated Brass Mesh vs Closed)
+const CB_LABELS = { closed: 'Standard Closed', open: '#2 Open Cubby', mesh: '#3 Brass Mesh Door' };
+document.querySelectorAll('.cb-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    cuttingBoardMode = btn.dataset.cb;
+    document.querySelectorAll('.cb-btn').forEach(b => b.classList.toggle('active', b.dataset.cb === cuttingBoardMode));
+    const lbl = document.getElementById('cb-mode-label');
+    if (lbl) lbl.textContent = CB_LABELS[cuttingBoardMode] || cuttingBoardMode;
+    buildKitchen();
+    focusedZone = 'cuttingBoard';
+    showInspector('cuttingBoard');
+    flyTo('cuttingBoard');
+    if (window.innerWidth < 768) { sidebarOpen = false; applySidebarState(); }
   });
 });
 
