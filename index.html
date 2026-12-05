@@ -45,25 +45,36 @@
   <!-- Header Toolbar -->
   <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-900 border-b border-slate-700/80 shrink-0 z-20">
     <div class="flex items-center gap-3">
-      <div class="w-4 h-4 rounded-sm border border-slate-500" style="background:#1e3a63;" title="Matte Marine Paint"></div>
+      <div id="swatch-dot" class="w-4 h-4 rounded-sm border border-slate-500" style="background:#1e3a63;" title="Cabinet Finish"></div>
       <div>
-        <h1 class="text-sm font-semibold text-slate-100 leading-tight">Kitchen Remodel — 30" Impulse Labs + Dekton Bering + Poetry Stone + 4D Rotimatic</h1>
-        <p class="text-xs text-slate-400">Matte Dalton Marine • Breakfast Bar Stools • 24" Puja • Vessel Sink • Under-Cabinet &amp; Toekick LEDs • Full Lit Ceiling</p>
+        <h1 class="text-sm font-semibold text-slate-100 leading-tight">Kitchen Remodel — Artistic Kitchen (Custom) vs. Advanced Cabinets (Standard SKUs)</h1>
+        <p id="header-sub" class="text-xs text-slate-400">Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths) • Click any cabinet/appliance for specs</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="text-xs text-slate-400 mr-0.5">Plan:</span>
+      <!-- Maker Tabs -->
+      <div class="flex items-center rounded-lg border border-slate-700 bg-slate-950 p-0.5 mr-1">
+        <button id="maker-artistic" class="pill active text-xs px-2.5 py-1 rounded-md border border-transparent cursor-pointer">
+          Artistic Kitchen (Custom)
+        </button>
+        <button id="maker-advanced" class="pill text-xs px-2.5 py-1 rounded-md border border-transparent text-slate-300 hover:text-white cursor-pointer">
+          Advanced Cabinets (Standard SKUs)
+        </button>
+      </div>
+
+      <!-- Design Selector (updates labels per Maker) -->
       <button id="opt-1" class="pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        1: 29.5" Flanks + 24" Speed Oven Tower
+        1: 29.5" Flanks + 24" Tower
       </button>
       <button id="opt-2" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        2: 26.5" Flanks + 30" Speed Oven Tower
+        2: 26.5" Flanks + 30" Tower
       </button>
       <button id="opt-3" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
-        3: 41.5" MEGA Flanks + Tower Across Fridge
+        3: 41.5" Flanks + East Tower
       </button>
-      <div class="w-px h-5 bg-slate-700 mx-1"></div>
+      <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
+      <button id="btn-fillers" class="hidden pill text-xs px-2 py-1 rounded-md border border-amber-500/60 bg-amber-950/50 text-amber-200 hover:bg-amber-900/60 cursor-pointer">Highlight Fillers</button>
       <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Battery Cutaway</button>
       <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">LED Strips: ON</button>
       <button id="btn-light" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Evening Mood</button>
@@ -99,11 +110,11 @@
 
       <!-- Material Legend -->
       <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg border border-slate-700/80 bg-slate-900/85 backdrop-blur text-xs text-slate-300 z-20">
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#1e3a63"></span>Matte Marine Dalton</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#eef1f4"></span>Dekton Bering (Counter + Backsplash)</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#9ea19f"></span>Bedrosians Poetry Stone (Matte)</span>
+        <span class="flex items-center gap-1.5"><span id="leg-cab-dot" class="w-3 h-3 rounded-sm border border-white/20" style="background:#1e3a63"></span><span id="leg-cab-name">Matte Marine Dalton (Artistic)</span></span>
+        <span id="leg-filler" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-amber-300/60" style="background:#f59e0b"></span>Standard SKU Fillers (BF3/WF3)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#eef1f4"></span>Dekton Bering</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#9ea19f"></span>Poetry Stone (Matte)</span>
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#8c5a32"></span>Aged Cedar Puja</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#fde68a"></span>LED Strips</span>
       </div>
 
       <!-- Click-to-Inspect Card (updates when clicking ANY cabinet or appliance in 3D!) -->
@@ -126,17 +137,55 @@
 
     <!-- Right Sidebar -->
     <aside class="w-84 max-w-[330px] shrink-0 border-l border-slate-700/80 bg-slate-900 flex flex-col overflow-hidden z-20">
-      <div class="px-4 py-2.5 border-b border-slate-700/80 flex items-center justify-between">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Placement Plan &amp; Specs</h2>
-        <span class="text-xs text-slate-500">Scroll / + − to zoom</span>
+      <!-- Live Color Palette Pickers (Cabinets + Puja Wood) -->
+      <div class="px-3.5 py-2.5 border-b border-slate-700/80 bg-slate-950/40 space-y-2">
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Cabinet Color</span>
+            <span id="cab-color-label" class="text-sky-300 font-normal normal-case">Crystal Marine</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-cab="#1e3a63" data-name="Crystal Marine" title="Crystal Marine" class="cab-swatch w-6 h-6 rounded-md border-2 border-sky-400 cursor-pointer" style="background:#1e3a63"></button>
+            <button data-cab="#15294a" data-name="Advanced Deep Navy" title="Advanced Deep Navy" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#15294a"></button>
+            <button data-cab="#2e4d6b" data-name="Slate Blue" title="Slate Blue" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2e4d6b"></button>
+            <button data-cab="#2e4a3f" data-name="Forest Sage" title="Forest Sage" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2e4a3f"></button>
+            <button data-cab="#b6ada0" data-name="Warm Greige" title="Warm Greige" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#b6ada0"></button>
+            <button data-cab="#eceae4" data-name="Matte White" title="Matte White" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#eceae4"></button>
+            <button data-cab="#2c323b" data-name="Charcoal Matte" title="Charcoal Matte" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2c323b"></button>
+            <label title="Custom Cabinet Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
+              +<input id="cab-custom" type="color" value="#1e3a63" class="opacity-0 absolute inset-0 cursor-pointer" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Puja Wood Stain</span>
+            <span id="puja-color-label" class="text-amber-300 font-normal normal-case">Aged Cedar Oak</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-puja="#8e5d36" data-name="Aged Cedar Oak" title="Aged Cedar Oak" class="puja-swatch w-6 h-6 rounded-md border-2 border-amber-400 cursor-pointer" style="background:#8e5d36"></button>
+            <button data-puja="#c49c6e" data-name="Natural White Oak" title="Natural White Oak" class="puja-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#c49c6e"></button>
+            <button data-puja="#a86a2f" data-name="Warm Honey Teak" title="Warm Honey Teak" class="puja-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#a86a2f"></button>
+            <button data-puja="#5e3a22" data-name="Rich Walnut" title="Rich Walnut" class="puja-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#5e3a22"></button>
+            <button data-puja="#382418" data-name="Dark Espresso" title="Dark Espresso" class="puja-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#382418"></button>
+            <label title="Custom Puja Wood Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
+              +<input id="puja-custom" type="color" value="#8e5d36" class="opacity-0 absolute inset-0 cursor-pointer" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 border-b border-slate-700/80 flex items-center justify-between">
+        <h2 id="sidebar-heading" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Placement Plan &amp; Specs</h2>
+        <span class="text-xs text-slate-500">Click to fly</span>
       </div>
       <div id="zone-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       <div class="p-3 border-t border-slate-700/80 bg-slate-950/60 text-xs text-slate-400 space-y-1">
-        <div class="font-semibold text-slate-200">Updated Spec Highlights</div>
-        <div>• <b>30" Impulse Labs</b> ($6,999) + <b>36" Pro Overhang Hood</b></div>
-        <div>• <b>Rotimatic</b> (15.7"×15.7"×14.2"): South Peninsula next to Instant Pot</div>
-        <div>• <b>Breakfast Bar</b>: 14" Dekton Bering overhang + 3 counter stools</div>
-        <div>• <b>Chrome Apron Sink</b>: flush w/ counter, lowered doors below</div>
+        <div class="font-semibold text-slate-200">Overall Kitchen Room Dimensions</div>
+        <div>• Footprint: <b>11'-6" W (138-1/8") × 14'-9" L (177")</b></div>
+        <div>• West Kitchen Run: <b>149"</b> (after 24" Puja + 4" divider)</div>
+        <div>• Ceiling: <b>96" (8'-0")</b> stepping to <b>84" (7'-0")</b> at Fridge/Step</div>
+        <div>• Walkway: <b>45-5/8"</b> | North Bar: <b>67"×39.5"</b> | South: <b>66-3/8"</b></div>
       </div>
     </aside>
   </div>
@@ -359,13 +408,24 @@ const dektonBeringTex = makeCanvasTex(1024, 1024, (ctx, w, h) => {
   }
 }, 1, 1);
 
-// 3) Matte Marine Paint micro-grain
+// 3) Matte Marine Paint micro-grain (Artistic Kitchen — Crystal Dalton Marine)
 const matteMarineTex = makeCanvasTex(256, 256, (ctx, w, h) => {
   ctx.fillStyle = '#1e3a63';
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 1800; i++) {
     const x = (i * 73) % w, y = (i * 137) % h;
     ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.025)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+}, 2, 2);
+
+// 3b) Advanced Cabinets Deep Slate-Navy Shaker (slightly deeper, cooler navy from Advanced's Cyncly render!)
+const matteAdvancedNavyTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#15294a';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    const x = (i * 79) % w, y = (i * 149) % h;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.016)' : 'rgba(0,0,0,0.028)';
     ctx.fillRect(x, y, 2, 2);
   }
 }, 2, 2);
@@ -505,6 +565,7 @@ const MAT = {
   marine: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xffffff, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.2 }),
   marinePanel: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xe9edf5, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.16 }),
   marineBevel: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xd5dceb, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.16 }),
+  fillerHL: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, emissive: 0xd97706, emissiveIntensity: 0.45 }),
   revealDark: new THREE.MeshStandardMaterial({ color: 0x0b1526, roughness: 0.95 }),
   marineXray: new THREE.MeshStandardMaterial({ color: 0x1e3b68, roughness: 0.8, transparent: true, opacity: 0.22, depthWrite: false }),
   toekick: new THREE.MeshStandardMaterial({ color: 0x132644, roughness: 0.88 }),
@@ -551,8 +612,9 @@ scene.add(rootGroup);
 let labelAnchors = [];
 let highlightMeshes = new Map();
 let ledStripMeshes = [];
-let animRoti = null;      // Animated puffed roti sliding out of Rotimatic!
-let animSteam = [];       // Subtle steam puffs rising from fresh roti
+let fillerMeshes = [];
+let animRoti = null;
+let animSteam = [];
 
 function registerMesh(mesh, zone) {
   mesh.castShadow = true;
@@ -573,6 +635,31 @@ function addBox(parent, x, y, z, w, h, d, mat, zone = null) {
   return m;
 }
 
+// Explicit Standard-SKU Filler Strip (matches cabinet color normally, glows bright amber when Highlight Fillers is ON!)
+function addFiller(parent, x, y, z, w, h, d, zone = 'filler') {
+  const m = addBox(parent, x, y, z, w, h, d, highlightFillers ? MAT.fillerHL : MAT.marine, zone);
+  fillerMeshes.push(m);
+  return m;
+}
+
+// Standard 3-Drawer Base Cabinet (e.g., 3DB15, 3DB21, 3DB24, 3DB36 for Advanced Cabinets!)
+function addThreeDrawerBase(parent, x, z, width, depth, faceDir, zone = null) {
+  const isX = (faceDir === '+X' || faceDir === '-X');
+  const bw = isX ? depth : width;
+  const bd = isX ? width : depth;
+  addBox(parent, x + (faceDir === '-X' ? 2.5 : 0), 0, z + (faceDir === '-Z' ? 2.5 : 0),
+    bw - (isX ? 2.5 : 0), 4, bd - (isX ? 0 : 2.5), MAT.toekick, zone);
+  addBox(parent, x, 4, z, bw, 30.5, bd, MAT.marine, zone);
+  if (faceDir === '+X') addLEDStrip(parent, x + depth - 2.4, 3.6, z + 0.5, 0.5, 0.4, width - 1);
+  else if (faceDir === '-X') addLEDStrip(parent, x + 2.0, 3.6, z + 0.5, 0.5, 0.4, width - 1);
+
+  const fx = faceDir === '+X' ? x + depth + 0.4 : (faceDir === '-X' ? x - 0.4 : x);
+  const fz = faceDir === '+Z' ? z + depth + 0.4 : (faceDir === '-Z' ? z - 0.4 : z);
+  addShakerDoor(parent, fx, 28.0, fz, width, 6.5, faceDir, MAT.marine, MAT.marinePanel, 'horiz', zone);
+  addShakerDoor(parent, fx, 16.0, fz, width, 12.0, faceDir, MAT.marine, MAT.marinePanel, 'horiz', zone);
+  addShakerDoor(parent, fx, 4.0,  fz, width, 12.0, faceDir, MAT.marine, MAT.marinePanel, 'horiz', zone);
+}
+
 function addLEDStrip(parent, x, y, z, w, h, d) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT.ledStrip);
   m.position.set(x + w/2, y + h/2, z + d/2);
@@ -581,12 +668,13 @@ function addLEDStrip(parent, x, y, z, w, h, d) {
   return m;
 }
 
-// Realistic 3D Bevelled Shaker Door (Crystal Dalton Matte Marine)
+// Realistic 3D Shaker Door (Artistic Dalton Bevelled Shaker vs Advanced Classic Wide-Rail Framed Shaker)
 function addShakerDoor(parent, x, y, z, width, height, faceDir, matFrame, matPanel, pullType = 'vert', zone = null) {
   const g = new THREE.Group();
   const thick = 0.85;
-  const rail = Math.min(2.25, width * 0.16, height * 0.18);
-  const gap = 0.18;
+  const isAdv = (typeof currentMaker !== 'undefined' && currentMaker === 'advanced');
+  const rail = Math.min(isAdv ? 2.70 : 2.25, width * 0.19, height * 0.20);
+  const gap = isAdv ? 0.24 : 0.16; // Framed overlay reveals slightly wider than frameless Crystal
   const w = width - gap * 2;
   const h = height - gap * 2;
 
@@ -603,7 +691,8 @@ function addShakerDoor(parent, x, y, z, width, height, faceDir, matFrame, matPan
   registerMesh(panel, zone);
   g.add(panel);
 
-  if (!matFrame.transparent && innerW > 1.5 && innerH > 1.5) {
+  // Crystal Dalton has bevelled inner step; Advanced Cabinets has crisp 90-degree classic shaker
+  if (!matFrame.transparent && !isAdv && innerW > 1.5 && innerH > 1.5) {
     const bev = new THREE.Mesh(new THREE.BoxGeometry(innerW + 0.55, innerH + 0.55, thick * 0.62), MAT.marineBevel);
     bev.position.set(0, 0, -thick * 0.06);
     g.add(bev);
@@ -911,12 +1000,61 @@ function addRotimatic4D(parent, x, y, z, rotY = 0, zone = 'rotimatic') {
 // ============================================================================
 // 4. BUILD EXACT FLOOR PLAN (30" IMPULSE + 24" PUJA + FULL ROOF + BACKSPLASH)
 // ============================================================================
+let currentMaker = 'artistic'; // 'artistic' | 'advanced'
 let currentPlan = 1;
 let xrayMode = false;
-let showLabels = true;
+let highlightFillers = false;
+let showLabels = false;
 let ledsOn = true;
 let eveningMode = false;
 let focusedZone = null;
+
+function setCabinetColor(hex, label) {
+  // Tint white-neutral micro-grain base via canvas for true matte finish
+  const c = new THREE.Color(hex);
+  const darker = c.clone().multiplyScalar(0.86);
+  const bevel = c.clone().multiplyScalar(0.76);
+  const toe = c.clone().multiplyScalar(0.68);
+  MAT.marine.map = null;
+  MAT.marine.color.copy(c);
+  MAT.marine.needsUpdate = true;
+  MAT.marinePanel.map = null;
+  MAT.marinePanel.color.copy(darker);
+  MAT.marinePanel.needsUpdate = true;
+  MAT.marineBevel.map = null;
+  MAT.marineBevel.color.copy(bevel);
+  MAT.marineBevel.needsUpdate = true;
+  MAT.toekick.color.copy(toe);
+  MAT.marineXray.color.copy(c);
+  document.getElementById('swatch-dot').style.background = hex;
+  document.getElementById('leg-cab-dot').style.background = hex;
+  if (label) {
+    document.getElementById('cab-color-label').textContent = label;
+    document.getElementById('leg-cab-name').textContent = `${label} (${currentMaker === 'artistic' ? 'Artistic' : 'Advanced'})`;
+  }
+}
+
+function setPujaColor(hex, label) {
+  const c = new THREE.Color(hex);
+  // Tint wood grain smoothly relative to warm oak base
+  const whiteTint = new THREE.Color(0xffffff).lerp(c, 0.85);
+  // Rebuild tinted oak grain texture so wood grain stays crisp at ANY color!
+  const newTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 140; i++) {
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(20,10,5,0.16)' : 'rgba(255,230,200,0.09)';
+      ctx.fillRect((i / 140) * w, 0, 2.5, h);
+    }
+  }, 1, 1);
+  MAT.pujaOak.map = newTex;
+  MAT.pujaOak.color.setHex(0xffffff);
+  MAT.pujaOak.needsUpdate = true;
+  MAT.pujaOakDark.map = newTex;
+  MAT.pujaOakDark.color.setHex(0xd4c2b0);
+  MAT.pujaOakDark.needsUpdate = true;
+  if (label) document.getElementById('puja-color-label').textContent = label;
+}
 
 function addLabel(text, x, y, z, style = '') {
   labelAnchors.push({ text, pos: new THREE.Vector3(x, y, z), style });
@@ -929,6 +1067,7 @@ function buildKitchen() {
   labelAnchors = [];
   highlightMeshes.clear();
   ledStripMeshes = [];
+  fillerMeshes = [];
 
   // --- FLOOR & STEP ---
   addBox(rootGroup, -36, -2, -52, 210, 2, 229, MAT.floor, 'floor');
@@ -1016,35 +1155,54 @@ function buildKitchen() {
   addLabel('24" Puja (Flush w/ Peninsula & Cabinets)', 12, 56, 6, 'amber');
 
   // ==========================================================================
-  // WEST WALL KITCHEN RUN (149" TOTAL: z = 28..177) — NOW WITH 30" IMPULSE LABS!
-  //   Plan 1: 29.5" + 30" Impulse + 29.5" + 24" Speed Oven Tower + 36" Fridge = 149"
-  //   Plan 2: 26.5" + 30" Impulse + 26.5" + 30" Speed Oven Tower + 36" Fridge = 149"
-  //   Plan 3: 41.5" + 30" Impulse + 41.5" + (Tower across East!) + 36" Fridge = 149"
+  // WEST WALL KITCHEN RUN (149" TOTAL: z = 28..177) — ARTISTIC (CUSTOM) vs ADVANCED (STANDARD 3" SKUs!)
   // ==========================================================================
-  const cookW   = 30; // 30-inch Impulse Labs Cooktop!
+  const isAdv   = currentMaker === 'advanced';
+  const cookW   = 30;
   const towerW  = currentPlan === 1 ? 24 : (currentPlan === 2 ? 30 : 0);
-  const flankW  = (149 - 36 - cookW - towerW) / 2; // 29.5", 26.5", or 41.5"!
-  const zFlankN = 28;
+  const repvW   = isAdv ? 1.5 : 0;      // Advanced uses 1.5" REPV3084 Fridge End Panel
+  const fillerW = isAdv ? 1.75 : 0;     // Advanced uses 1.75" scribed BF3/WF3 fillers on each end!
+  const flankW  = isAdv
+    ? (currentPlan === 1 ? 27 : (currentPlan === 2 ? 24 : 39))
+    : (149 - 36 - cookW - towerW) / 2;  // Artistic custom exact: 29.5", 26.5", 41.5"
+
+  const zStart  = 28;
+  const zFlankN = zStart + fillerW;
   const zCook   = zFlankN + flankW;
   const zFlankS = zCook + cookW;
-  const zTower  = zFlankS + flankW;
-  const zFridge = zTower + towerW; // Always 141!
+  const zFillS  = zFlankS + flankW;
+  const zTower  = zFillS + fillerW;
+  const zREPV   = zTower + towerW;
+  const zFridge = zREPV + repvW;        // Always 141.0" exact! (141 + 36 = 177" step!)
 
-  // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON WEST WALL (z = 28..zTower, full 36" height under 36" hood!)
-  addBox(rootGroup, 0, 36.0, zFlankN,      0.8, 18.2, flankW - 3, MAT.backsplash, 'countertop');
-  addBox(rootGroup, 0, 36.0, zCook - 3,    0.8, 30.2, 36,         MAT.backsplash, 'countertop');
-  addBox(rootGroup, 0, 36.0, zFlankS + 3,  0.8, 18.2, flankW - 3, MAT.backsplash, 'countertop');
+  // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON WEST WALL
+  addBox(rootGroup, 0, 36.0, zStart,      0.8, 18.2, (zCook - 3) - zStart, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 0, 36.0, zCook - 3,   0.8, 30.2, 36,                   MAT.backsplash, 'countertop');
+  addBox(rootGroup, 0, 36.0, zFlankS + 3, 0.8, 18.2, zTower - (zFlankS + 3), MAT.backsplash, 'countertop');
+
+  // Countertop continuous across North flank + Cooktop + South flank (z = 28..zTower)
+  addBox(rootGroup, 0, 34.5, zStart, 25.5, 1.5, zTower - zStart, MAT.dekton, 'countertop');
+
+  // 0) Advanced Cabinets North Scribe Fillers (1.75" BF3 base + 1.75" WF3 upper at Puja wall!)
+  if (isAdv) {
+    addFiller(rootGroup, 0, 4,  zStart, 24.4, 30.5, fillerW, 'filler');
+    addFiller(rootGroup, 0, 54, zStart, 13.4, 42.0, fillerW, 'filler');
+  }
 
   // 1) North Flanking Base + Wall Unit (Double doors open from the center outward!)
-  addBaseCabinet(rootGroup, 0, zFlankN, flankW, 24, '+X', 'flankBase');
-  addBox(rootGroup, 0, 34.5, zFlankN, 25.5, 1.5, flankW, MAT.dekton, 'countertop');
-  addWallCabinet(rootGroup, 0, 54, zFlankN, flankW - 3, 39.5, 13, '+X', 96, 'flankUpper');
+  if (isAdv && currentPlan === 3) {
+    // 39" = B24 + 3DB15 standard 3"-increment combo!
+    addBaseCabinet(rootGroup, 0, zFlankN, 24, 24, '+X', 'flankBase');
+    addThreeDrawerBase(rootGroup, 0, zFlankN + 24, 15, 24, '+X', 'flankBase');
+  } else {
+    addBaseCabinet(rootGroup, 0, zFlankN, flankW, 24, '+X', 'flankBase');
+  }
+  addWallCabinet(rootGroup, 0, 54, zFlankN, flankW - 3, isAdv ? 42 : 39.5, 13, '+X', 96, 'flankUpper');
 
-  // 2) 30" IMPULSE LABS COOKTOP + 2 DEEP 30" DRAWERS BELOW
+  // 2) 30" IMPULSE LABS COOKTOP + 2 DEEP 30" DRAWERS BELOW (2DB30)
   const matCab = xrayMode ? MAT.marineXray : MAT.marine;
   const matPan = xrayMode ? MAT.marineXray : MAT.marinePanel;
 
-  addBox(rootGroup, 0, 34.5, zCook, 25.5, 1.5, cookW, MAT.dekton, 'countertop');
   addBox(rootGroup, 1.8, 36.0, zCook + 0.5, 21.5, 0.5, cookW - 1.0, MAT.cooktop, 'impulse');
   for (let d = 0; d < 4; d++) {
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, 0.7, 20), MAT.steel);
@@ -1076,9 +1234,19 @@ function buildKitchen() {
   addBox(rootGroup, 14, 65.8, zCook + cookW - 8, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
 
   // 3) South Flanking Base + Wall Unit (Double doors open from the center outward!)
-  addBaseCabinet(rootGroup, 0, zFlankS, flankW, 24, '+X', 'flankBase');
-  addBox(rootGroup, 0, 34.5, zFlankS, 25.5, 1.5, flankW, MAT.dekton, 'countertop');
-  addWallCabinet(rootGroup, 0, 54, zFlankS + 3, flankW - 3, 39.5, 13, '+X', 96, 'flankUpper');
+  if (isAdv && currentPlan === 3) {
+    addThreeDrawerBase(rootGroup, 0, zFlankS, 15, 24, '+X', 'flankBase');
+    addBaseCabinet(rootGroup, 0, zFlankS + 15, 24, 24, '+X', 'flankBase');
+  } else {
+    addBaseCabinet(rootGroup, 0, zFlankS, flankW, 24, '+X', 'flankBase');
+  }
+  addWallCabinet(rootGroup, 0, 54, zFlankS + 3, flankW - 3, isAdv ? 42 : 39.5, 13, '+X', 96, 'flankUpper');
+
+  // 3b) Advanced Cabinets South Clearance Fillers (1.75" BF3 + 1.75" WF3 before Tower/Fridge!)
+  if (isAdv) {
+    addFiller(rootGroup, 0, 4,  zFillS, 24.4, 30.5, fillerW, 'filler');
+    addFiller(rootGroup, 0, 54, zFillS, 13.4, 42.0, fillerW, 'filler');
+  }
 
   // 4) ERGONOMIC COMBINED SPEED OVEN TOWER ON WEST WALL (Plans 1 & 2)
   if (currentPlan === 1 || currentPlan === 2) {
@@ -1088,9 +1256,13 @@ function buildKitchen() {
     addShakerDoor(rootGroup, 26.4, 4, zTower, towerW, 16, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
     addShakerDoor(rootGroup, 26.4, 20, zTower, towerW, 16, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
     addSpeedOven(rootGroup, 2.0, 37, zTower + 0.5, towerW - 1, 19.5, 24.4, '+X', 'microwave');
-    // Upper tower doors opening outward from center (+X flip: p1=left, p2=right!)
     addShakerDoor(rootGroup, 26.4, 58, zTower, towerW / 2, 35.5, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
     addShakerDoor(rootGroup, 26.4, 58, zTower + towerW / 2, towerW / 2, 35.5, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'tower');
+  }
+
+  // 4b) Advanced Cabinets 1.5" REPV3084 Fridge End Panel (trimmed to 84" dropped ceiling!)
+  if (isAdv) {
+    addFiller(rootGroup, 0, 0, zREPV, 29.0, 84, repvW, 'filler');
   }
 
   // 5) 36" SS Refrigerator under 84" Dropped Ceiling (z = 141..177 — FLUSH WITH STEP!)
@@ -1142,9 +1314,16 @@ function buildKitchen() {
   addBox(rootGroup, 114.125, 4, 52.5, 24, 22.8, 36.0, MAT.marine, 'sink');
   addBox(rootGroup, 114.125, 4, 88.5, 24, 30.5, eastRunLen - 63.0, MAT.marine, 'prepBar');
 
-  addShakerDoor(rootGroup, 113.7, 4, 25.5, 9, 30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
-  addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
-  // LOWERED Sink Base Doors (y = 4..26.3 — cleanly below the visible Chrome Apron Front, opening from center!)
+  if (isAdv) {
+    // Advanced Cabinets: 3" Corner Filler (BF3) + B06 (6" pull-out) + TB18 (18" Trash) = 27" exact!
+    addFiller(rootGroup, 113.7, 4, 25.5, 24.4, 30.5, 3.0, 'filler');
+    addShakerDoor(rootGroup, 113.7, 4, 28.5, 6,  30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
+    addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
+  } else {
+    addShakerDoor(rootGroup, 113.7, 4, 25.5, 9,  30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
+    addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
+  }
+  // LOWERED Sink Base Doors (y = 4..26.3 — FSB36 for Advanced / Custom Sink Base for Artistic)
   addShakerDoor(rootGroup, 113.7, 4, 52.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'sink');
   addShakerDoor(rootGroup, 113.7, 4, 70.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'sink');
   // 24" SS Dishwasher (z = 88.5..112.5)
@@ -1173,23 +1352,41 @@ function buildKitchen() {
     addShakerDoor(rootGroup, 111.7, 58, zET, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'tower');
     addShakerDoor(rootGroup, 111.7, 58, zET + 15, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
   } else {
-    addShakerDoor(rootGroup, 113.7, 4, 112.5, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'prepBar');
-    addShakerDoor(rootGroup, 113.7, 4, 131.9, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
-    addShakerDoor(rootGroup, 113.7, 28, 112.5, 38.8, 6.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'prepBar');
+    if (isAdv) {
+      // Advanced Cabinets: 3DB36 (36" 3-Drawer Base!) + 2.875" BF3 South Corner Filler = 38.875" exact!
+      addThreeDrawerBase(rootGroup, 114.125, 112.5, 36, 24, '-X', 'prepBar');
+      addFiller(rootGroup, 113.7, 4, 148.5, 24.4, 30.5, 2.875, 'filler');
+    } else {
+      addShakerDoor(rootGroup, 113.7, 4, 112.5, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'prepBar');
+      addShakerDoor(rootGroup, 113.7, 4, 131.9, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
+      addShakerDoor(rootGroup, 113.7, 28, 112.5, 38.8, 6.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'prepBar');
+    }
     addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 63.075, MAT.dekton, 'countertop');
   }
 
   // Flush Chrome Apron-Front Sink (visible chrome tub from y=26.8..36, flush rim w/ Dekton Bering!)
   addChromeApronSink(rootGroup, 113.7, 36.0, 52.7, 'sink');
 
-  // East Wall Upper Cabinets (with under-cabinet LED strips!)
-  addWallCabinet(rootGroup, 125.125, 54, 18, 34, 39.5, 13, '-X', 96, 'eastUpper');
-  addWallCabinet(rootGroup, 125.125, 54, 90, 31, 39.5, 13, '-X', 96, 'eastUpper');
-  if (currentPlan !== 3) {
-    addWallCabinet(rootGroup, 125.125, 54, 121, 20, 39.5, 13, '-X', 96, 'eastUpper');
-    addWallCabinet(rootGroup, 125.125, 54, 141, 36, 27.5, 13, '-X', 84, 'eastUpper');
+  // East Wall Upper Cabinets (Artistic 39.5"/27.5" custom vs Advanced 42"/30" standard!)
+  if (isAdv) {
+    addWallCabinet(rootGroup, 125.125, 54, 18, 33, 42, 13, '-X', 96, 'eastUpper'); // W3342
+    addWallCabinet(rootGroup, 125.125, 54, 90, 30, 42, 13, '-X', 96, 'eastUpper'); // W3042
+    if (currentPlan !== 3) {
+      addWallCabinet(rootGroup, 125.125, 54, 120, 21, 42, 13, '-X', 96, 'eastUpper'); // W2142
+      addWallCabinet(rootGroup, 125.125, 54, 141, 36, 30, 13, '-X', 84, 'eastUpper'); // W3630 (exact 84"!)
+    } else {
+      addWallCabinet(rootGroup, 125.125, 54, 151.375, 24, 30, 13, '-X', 84, 'eastUpper'); // W2430 + 1.5" WF3
+      addFiller(rootGroup, 125.125, 54, 175.375, 13.4, 30, 1.625, 'filler');
+    }
   } else {
-    addWallCabinet(rootGroup, 125.125, 54, 151.375, 25.5, 27.5, 13, '-X', 84, 'eastUpper');
+    addWallCabinet(rootGroup, 125.125, 54, 18, 34, 39.5, 13, '-X', 96, 'eastUpper');
+    addWallCabinet(rootGroup, 125.125, 54, 90, 31, 39.5, 13, '-X', 96, 'eastUpper');
+    if (currentPlan !== 3) {
+      addWallCabinet(rootGroup, 125.125, 54, 121, 20, 39.5, 13, '-X', 96, 'eastUpper');
+      addWallCabinet(rootGroup, 125.125, 54, 141, 36, 27.5, 13, '-X', 84, 'eastUpper');
+    } else {
+      addWallCabinet(rootGroup, 125.125, 54, 151.375, 25.5, 27.5, 13, '-X', 84, 'eastUpper');
+    }
   }
 
   // 3) SOUTH PENINSULA (Flush with UP Step at z = 177!)
@@ -1252,9 +1449,21 @@ const CAM_PRESETS = {
 };
 
 function getInspectInfo(id) {
-  const towerW = currentPlan === 1 ? 24 : (currentPlan === 2 ? 30 : 30);
-  const flankW = currentPlan === 1 ? 29.5 : (currentPlan === 2 ? 26.5 : 41.5);
+  const isAdv = currentMaker === 'advanced';
+  const towerW = currentPlan === 1 ? 24 : 30;
+  const flankW = isAdv
+    ? (currentPlan === 1 ? 27 : (currentPlan === 2 ? 24 : 39))
+    : (currentPlan === 1 ? 29.5 : (currentPlan === 2 ? 26.5 : 41.5));
+  const makerLabel = isAdv ? 'Advanced Cabinets (Standard 3" SKUs)' : 'Artistic Kitchen — Crystal Current (Custom Frameless)';
+
   const catalog = {
+    filler: {
+      badge: 'Standard 3"-Increment Filler / End Panel',
+      title: 'Scribed Cabinet Filler Strip (BF3 / WF3) & Fridge Panel (REPV3084)',
+      dims: 'West Wall: 1.75" BF3/WF3 North + 1.75" BF3/WF3 South + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South',
+      desc: 'Because standard prefabricated cabinets come in 3" width increments (15", 18", 21", 24", 27", 30", 36"), these matching navy filler strips bridge the exact fractional inches cleanly and provide proper door-swing clearance.',
+      brands: 'Advanced Cabinets Stock SKUs: BF3 (3"×34.5" Base Filler scribed on-site), WF342 / WF330 (Wall Filler), REPV3084 / REPV3096 (trimmed to 84")'
+    },
     impulse: {
       badge: 'Battery Induction Cooktop',
       title: '30" Impulse Labs Induction Cooktop',
@@ -1264,24 +1473,30 @@ function getInspectInfo(id) {
     },
     below: {
       badge: 'Under-Cooktop Base Cabinet',
-      title: '30" Deep 2-Drawer Pots & Pans Cabinet',
-      dims: '30" W × 24" D × 34.5" H (7.5" false top front + two 11.5" deep drawers)',
+      title: isAdv ? 'SKU 2DB30 (or modified 3DB30) — 30" Deep Drawers' : '30" Custom Deep 2-Drawer Pots & Pans Cabinet',
+      dims: '30" W × 24" D × 34.5" H (7.5" false top front + two deep drawers)',
       desc: 'Optimal open airflow for the 6.5" Impulse battery with zero heat divider required. Stores heavy cookware & lids right under the stove.',
-      brands: 'Crystal Cabinets Current (Frameless) — Dalton Matte Marine Paint, 5/8" dovetailed soft-close drawers'
+      brands: isAdv
+        ? 'Advanced Cabinets Standard SKU: 2DB30 (or 3DB30 with top drawer fixed as false front for Impulse battery)'
+        : 'Crystal Cabinets Current (Frameless) — Dalton Matte Marine Paint, 5/8" dovetailed soft-close drawers'
     },
     flankBase: {
       badge: 'Cooktop Flanking Base Cabinet',
-      title: `${flankW}" Wide Double-Door Base Cabinet`,
-      dims: `${flankW}" W × 24" D × 34.5" H (Top drawer + double doors opening from center)`,
-      desc: 'Center-opening double doors (pulls meet in the middle) swing outward for unobstructed access to the entire cabinet width.',
-      brands: 'Crystal Cabinets Dalton (Bevelled Shaker, Matte Marine 15° sheen) + brushed brass pulls'
+      title: isAdv
+        ? (currentPlan === 3 ? 'SKUs B24 + 3DB15 (39" Standard Combo)' : `SKU B${flankW} (or 3DB${flankW}) — ${flankW}" Standard Base`)
+        : `${flankW}" Custom Wide Double-Door Base Cabinet`,
+      dims: `${flankW}" W × 24" D × 34.5" H (Double doors open outward from center)`,
+      desc: isAdv
+        ? `Standard 3"-increment base cabinet paired with a 1.75" BF3 filler to fit your exact 149" West wall.`
+        : 'Exact custom width with zero fillers needed; center-opening double doors give full unobstructed cabinet access.',
+      brands: makerLabel
     },
     flankUpper: {
       badge: 'Cooktop Flanking Wall Cabinet',
-      title: `${(flankW - 3)}" Wide Tall Upper Wall Cabinet`,
-      dims: `${(flankW - 3)}" W × 13" D × 39.5" H (to 96" ceiling w/ flat top trim + LED strip)`,
+      title: isAdv ? `SKU W${flankW - 3}42 — ${flankW - 3}"×42" Standard Upper` : `${(flankW - 3)}"×39.5" Custom Wall Cabinet`,
+      dims: `${(flankW - 3)}" W × 13" D × ${isAdv ? '42" H (flush to 96" ceiling!)' : '39.5" H + 2.5" flat top trim to 96"'}`,
       desc: 'Trimmed 3" neatly around the 36" pro overhang hood. Warm under-cabinet LED strip washes the Dekton Bering backsplash below.',
-      brands: 'Crystal Cabinets Dalton Matte Marine + recessed bottom LED light strip'
+      brands: makerLabel
     },
     hood: {
       badge: 'Ventilation Range Hood',
@@ -1301,26 +1516,26 @@ function getInspectInfo(id) {
     },
     tower: {
       badge: 'Tall Appliance Tower',
-      title: `${towerW}" Tall Appliance & Pantry Tower`,
-      dims: `${towerW}" W × 26" D × ${currentPlan === 3 ? '84"' : '96"'} H (2 deep drawers below + pantry above)`,
+      title: isAdv ? `SKU OC${towerW}${currentPlan === 3 ? '84' : '96'} — ${towerW}" Standard Oven Cabinet` : `${towerW}" Custom Tall Appliance & Pantry Tower`,
+      dims: `${towerW}" W × 24"–26" D × ${currentPlan === 3 ? '84"' : '96"'} H (2 deep drawers below + pantry above)`,
       desc: currentPlan === 3
-        ? 'Tucked under the 84" dropped ceiling directly across from the fridge — pivot 180° from fridge to microwave with South Peninsula right beside it.'
+        ? 'Standard 84"-high oven cabinet tucked under the 84" dropped ceiling directly across from the fridge!'
         : 'Positioned flush beside the 36" refrigerator inside your exact 149" West kitchen wall.',
-      brands: 'Crystal Cabinets Current Tall Oven/Pantry Cabinet — Dalton Matte Marine'
+      brands: makerLabel
     },
     fridge: {
       badge: 'Refrigeration',
-      title: '36" Counter-Depth French-Door Refrigerator',
-      dims: '36" W × 29"–30" D × 70" H • 12" Tip-Up Cabinet Above (fits 84" dropped ceiling)',
-      desc: 'Ends flush at the 177" kitchen step-up line under the 84" 2nd-floor ceiling drop.',
-      brands: 'Bosch 800 Series B36CL80SNS (dual compressor), Fisher & Paykel RF201ADUSX5, or LG Counter-Depth MAX'
+      title: isAdv ? '36" Fridge + SKU W361224 Bridge (Fits 84" Ceiling)' : '36" Counter-Depth Fridge + 12" Custom Tip-Up',
+      dims: '36" W × 29"–30" D × 70" H • 12" Bridge Cabinet Above (fits 84" 2nd-floor ceiling drop)',
+      desc: 'Note: Advanced’s original PDF spec’d W361824 (18" H), which won’t clear your 84" dropped ceiling—use W361224 (12" H × 24" D) instead!',
+      brands: 'Bosch 800 Series B36CL80SNS, Fisher & Paykel RF201ADUSX5, or LG Counter-Depth MAX'
     },
     sink: {
       badge: 'Apron-Front Farmhouse Sink',
-      title: '36" Chrome Apron-Front Sink & Lowered Base',
+      title: isAdv ? '36" Chrome Apron Sink + SKU FSB36 Base' : '36" Chrome Apron-Front Sink & Lowered Custom Base',
       dims: '36" W × 22.5" D × 9.2" Deep Tub • Flush w/ Counter • Lowered 22.3" Doors Below',
       desc: 'Polished chrome/stainless front apron is proudly visible below the flush Dekton Bering counter, with lowered double doors underneath.',
-      brands: 'Kohler Vault 36" Apron-Front (K-3943), Ruvati 36" Workstation Apron (RVH9300), or Kraus Kore 36" + Brizo/Delta Chrome Pull-Down Faucet'
+      brands: 'Sink: Kohler Vault K-3943 / Ruvati RVH9300 / Kraus Kore 36" • Base: ' + (isAdv ? 'Advanced SKU FSB36' : 'Crystal Custom Apron Sink Base')
     },
     dishwasher: {
       badge: 'Dishwasher',
@@ -1331,45 +1546,47 @@ function getInspectInfo(id) {
     },
     trash: {
       badge: 'Pull-Out Storage',
-      title: '18" Trash Pull-Out + 9" Cutting Board Cabinet',
-      dims: '18" W Trash Pull-Out + 9" W Full-Height Tray/Cutting Board Base (24" D)',
-      desc: 'Conveniently placed immediately North of the sink for fast prep cleanup.',
-      brands: 'Crystal Cabinets (Rev-A-Shelf dual-bin soft-close trash pull-out)'
+      title: isAdv ? 'SKUs TB18 + B06 + 3" BF3 Corner Filler' : '18" Trash Pull-Out + 9" Cutting Board Cabinet',
+      dims: isAdv ? '18" Trash + 6" Pull-Out + 3" Corner Filler = 27" exact' : '18" W Trash Pull-Out + 9" W Cutting Board Base = 27" exact',
+      desc: 'Positioned immediately North of the sink for fast prep cleanup.',
+      brands: makerLabel
     },
     prepBar: {
       badge: 'Extended East Prep Cabinet',
-      title: currentPlan === 3 ? '9" Spice / Tray Pull-Out' : '39" Extended Prep & Storage Cabinet',
-      dims: currentPlan === 3 ? '9" W × 24" D × 34.5" H' : '39" W × 24" D × 34.5" H (Double doors opening from center)',
-      desc: 'Reclaimed by pushing the South Peninsula flush to the step-up line.',
-      brands: 'Crystal Cabinets Dalton Matte Marine + Dekton Bering slab'
+      title: isAdv
+        ? (currentPlan === 3 ? 'SKU B09 (9" Pull-Out)' : 'SKU 3DB36 (36" 3-Drawer Base) + 2.875" BF3 Filler')
+        : (currentPlan === 3 ? '9" Custom Tray Pull-Out' : '39" Extended Custom Prep Cabinet'),
+      dims: currentPlan === 3 ? '9" W × 24" D × 34.5" H' : (isAdv ? '36" 3-Drawer Base + 2.875" BF3 Scribe Filler = 38.875"' : '39" W × 24" D × 34.5" H'),
+      desc: 'Reclaimed by pushing the South Peninsula flush to the kitchen step-up line.',
+      brands: makerLabel
     },
     eastUpper: {
       badge: 'East Wall Upper Cabinets',
-      title: 'Upper Wall Cabinets (39.5" H / 27.5" H Drop)',
-      dims: '13" D × 39.5" H (main ceiling) stepping to 27.5" H (under 84" 2nd-floor ceiling)',
-      desc: 'Equipped with recessed bottom panels and warm under-cabinet LED strips.',
-      brands: 'Crystal Cabinets Dalton Matte Marine'
+      title: isAdv ? 'Standard SKUs W3342, W3042, W2142 & W3630' : 'Custom Wall Cabinets (39.5" H / 27.5" H Drop)',
+      dims: isAdv ? '42" H Uppers (96" ceiling) stepping to 30" H (W3630 under 84" ceiling!)' : '13" D × 39.5" H stepping to 27.5" H under 84" dropped ceiling',
+      desc: 'Equipped with warm under-cabinet LED strips washing the Dekton Bering backsplash.',
+      brands: makerLabel
     },
     bar: {
       badge: 'Breakfast Bar Seating',
       title: '67" Waterfall Breakfast Bar + 3 High Stools',
       dims: '67" L × 39.5" D (14" Open Seating Overhang, 36" Counter H) • 25" Seat Height Stools',
       desc: 'Pony wall and skirting removed on the North side for comfortable dining knee space, framed by a full-depth Dekton Bering waterfall edge.',
-      brands: 'Countertop: Cosentino Dekton Bering • Stools: West Elm Slope Leather, Article Sven/Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
+      brands: 'Countertop: Cosentino Dekton Bering • Stools: West Elm Slope Leather, Article Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
     },
     peninsulaN: {
       badge: 'North Peninsula Base',
-      title: '18" Oil Pull-Out + 49" Corner Le Mans Unit',
+      title: isAdv ? 'SKUs B18 + B24 + BBC45L (67" Run)' : '18" Oil Pull-Out + 49" Corner Le Mans Unit',
       dims: '67" Total Base Run (Recessed 24" D under Breakfast Bar)',
-      desc: 'Houses the Encore oil metal pull-out rack and blind-corner Le Mans swing-out shelves.',
-      brands: 'Crystal Cabinets Encore + Kesseböhmer Le Mans II Corner Pull-Out'
+      desc: isAdv ? 'Standard 18" + 24" bases paired with Blind Base Corner BBC45L + 1" filler.' : 'Houses the Encore oil metal pull-out rack and Kesseböhmer Le Mans II blind-corner shelves.',
+      brands: makerLabel
     },
     peninsulaS: {
       badge: 'South Peninsula Base',
-      title: '66-3/8" South Peninsula + Corner Le Mans',
+      title: isAdv ? 'SKUs BBC45L + B21 + 3/8" Scribe (66-3/8" Run)' : '66-3/8" South Peninsula + Corner Le Mans',
       dims: '66-3/8" L × 25-5/8" D × 36" H (Flush with Kitchen Step-Up)',
-      desc: 'Wainscot panelled exterior facing the step-down hallway, double doors + Le Mans storage inside, and ambient toekick LEDs.',
-      brands: 'Crystal Cabinets Dalton Matte Marine + Kesseböhmer Le Mans II'
+      desc: 'Wainscot panelled exterior facing the step-down hallway, double doors + corner storage inside, and ambient toekick LEDs.',
+      brands: makerLabel
     },
     rotimatic: {
       badge: '4D Animated Smart Appliance',
@@ -1390,7 +1607,7 @@ function getInspectInfo(id) {
       title: '24" Aged Cedar Rift-Cut White Oak Puja',
       dims: '24" W × 24" D • 19" H Bench Drawer (4" toe) • Flush w/ Cabinets & Peninsula',
       desc: 'Opens North (away from the kitchen), strictly flush within 24" cabinet depth with zero walkway jut-out, topped with 3/4" Dekton Bering.',
-      brands: 'Crystal Cabinets Encore — Danbury Door Style, Rift Cut White Oak, Aged Cedar Flat Sheen Stain'
+      brands: 'Custom Rift Cut White Oak (or standard B24 vanity/bench drawer modified to 19" H), Aged Cedar Flat Sheen Stain'
     },
     countertop: {
       badge: 'Countertop & Full-Height Backsplash',
@@ -1421,10 +1638,11 @@ function showInspector(id) {
   const close = document.getElementById('insp-close');
 
   if (!info) {
-    badge.textContent = 'Click any cabinet or appliance';
-    title.textContent = PLANS[currentPlan].title;
+    const ap = getActivePlans()[currentPlan];
+    badge.textContent = currentMaker === 'advanced' ? 'Advanced Cabinets • Click any cabinet or filler' : 'Artistic Kitchen • Click any cabinet or appliance';
+    title.textContent = ap.title;
     dims.classList.add('hidden');
-    desc.textContent = PLANS[currentPlan].desc;
+    desc.textContent = ap.desc;
     brBox.classList.add('hidden');
     close.classList.add('hidden');
     return;
@@ -1546,8 +1764,53 @@ const PLANS = {
   }
 };
 
+function getActivePlans() {
+  if (currentMaker === 'advanced') {
+    return {
+      1: {
+        title: 'Advanced Plan 1: B27 Flanks + OC2496 Tower (3.5" West Fillers)',
+        desc: '100% standard 3" SKUs fitted to your exact 149" West / 177" East room: 1.75" BF3 + B27 + 2DB30 + B27 + 1.75" BF3 + OC2496 + 1.5" REPV3084 + 36" Fridge (W361224 above).',
+        zones: [
+          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: 1.75" BF3/WF3 North + 1.75" BF3/WF3 South + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner. Toggle "Highlight Fillers" to inspect!' },
+          { id: 'impulse', cam: 'cooktop', tag: '2DB30 + B27×2', name: '30" Impulse + B27 Flanks', desc: 'Standard B27 (or 3DB27) bases + W2442 uppers framing the 36" hood. Total counter next to range = 28.75" each side!' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU OC2496', name: '24" Speed Oven Tower (OC2496)', desc: 'Standard 24"×96" oven cabinet housing a chest-height 24" Combined Speed Oven (MW + Air Fry).' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer Base (East Wall)', desc: '3DB36 + 2.875" BF3 corner filler uses the reclaimed East space flush to the step, topped with W3630 under 84" ceiling.' },
+          { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: 'Standard 36" Farmhouse Sink Base + TB18 trash + B06 pullout + 3" BF3 corner filler.' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'Tucked beside Instant Pot on South Peninsula (BBC45L + B21 + 3/8" scribe).' },
+          { id: 'bar', cam: 'bar', tag: 'B18+B24+BBC45', name: 'Breakfast Bar (3 High Stools)', desc: '67" Dekton Bering overhang (no skirting) over standard B18 + B24 + BBC45L base run.' },
+        ]
+      },
+      2: {
+        title: 'Advanced Plan 2: B24 Flanks + OC3096 Tower (3.5" West Fillers)',
+        desc: 'Standard 3" SKUs inside 149" exact: 1.75" BF3 + B24 + 2DB30 + B24 + 1.75" BF3 + OC3096 (30" Speed Oven Tower!) + 1.5" REPV3084 + 36" Fridge (W361224 above).',
+        zones: [
+          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: two 1.75" BF3/WF3 fillers + 1.5" REPV3084. East: 3" BF3 North corner + 2.875" BF3 South corner.' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU OC3096', name: '30" Speed Oven Tower (OC3096)', desc: 'Full 30"×96" standard oven cabinet (fits Fulgor Milano, Advantium, Bosch 30" Speed Ovens).' },
+          { id: 'impulse', cam: 'cooktop', tag: '2DB30 + B24×2', name: '30" Impulse + B24 Flanks', desc: 'Standard B24 bases + W2142 uppers framing the 36" hood (25.75" counter on each side!).' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer Base (East Wall)', desc: 'Huge 3DB36 drawer bank + 2.875" BF3 corner filler under W3630.' },
+          { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: 'Standard 36" Farmhouse Sink Base + TB18 + B06 + 3" BF3.' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula appliance hub right under the East upper cabinet.' },
+        ]
+      },
+      3: {
+        title: 'Advanced Plan 3: MEGA 39" Flanks (B24+3DB15) + OC3084 Across Fridge',
+        desc: '149" West Wall: 1.75" BF3 + B24+3DB15 (39") + 2DB30 + 3DB15+B24 (39") + 1.75" BF3 + 1.5" REPV3084 + 36" Fridge. Standard 84"-high OC3084 tower goes directly across from the fridge!',
+        zones: [
+          { id: 'filler', cam: 'cooktop', tag: 'Amber Toggle', name: 'Filler & End Panel Schedule', desc: 'West: two 1.75" BF3/WF3 fillers + 1.5" REPV3084. East: 3" BF3 North corner + 1.625" WF3 upper scribe beside W2430.' },
+          { id: 'impulse', cam: 'cooktop', tag: '39" EACH SIDE!', name: '30" Impulse + B24/3DB15 Flanks', desc: '40.75" of counter on BOTH sides! W3642 uppers frame the 36" hood.' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU OC3084', name: '30" Tower Across Fridge (OC3084)', desc: 'Standard 84"-high oven cabinet fits your 84" dropped ceiling with zero cutting!' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'Right next to the OC3084 Speed Oven tower on the South Peninsula.' },
+          { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering overhang with 3 high stools & zero skirting.' },
+        ]
+      }
+    };
+  }
+  return PLANS;
+}
+
 function renderSidebar() {
-  const p = PLANS[currentPlan];
+  const activePlans = getActivePlans();
+  const p = activePlans[currentPlan];
   if (!focusedZone) showInspector(null);
   const list = document.getElementById('zone-list');
   list.innerHTML = '';
@@ -1571,9 +1834,80 @@ function renderSidebar() {
   });
 }
 
+function switchMaker(maker) {
+  currentMaker = maker;
+  focusedZone = null;
+  const isAdv = maker === 'advanced';
+  document.getElementById('maker-artistic').classList.toggle('active', !isAdv);
+  document.getElementById('maker-advanced').classList.toggle('active', isAdv);
+  document.getElementById('btn-fillers').classList.toggle('hidden', !isAdv);
+  document.getElementById('leg-filler').classList.toggle('hidden', !isAdv);
+  document.getElementById('sidebar-heading').textContent = isAdv ? 'Standard SKU + Filler Schedule' : 'Custom Placement & Specs';
+  document.getElementById('header-sub').textContent = isAdv
+    ? 'Advanced Cabinets • Standard 3"-Increment SKUs fitted to your exact 149"/177" room • Toggle "Highlight Fillers" to inspect'
+    : 'Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths, Zero Fillers) • Click any cabinet for specs';
+
+  // Update Plan button labels per Maker
+  document.getElementById('opt-1').textContent = isAdv ? '1: B27 Flanks + OC2496' : '1: 29.5" Flanks + 24" Tower';
+  document.getElementById('opt-2').textContent = isAdv ? '2: B24 Flanks + OC3096' : '2: 26.5" Flanks + 30" Tower';
+  document.getElementById('opt-3').textContent = isAdv ? '3: 39" Flanks + OC3084 East' : '3: 41.5" Flanks + East Tower';
+
+  // Apply maker's default finish color automatically (user can still override via palette!)
+  if (isAdv) setCabinetColor('#15294a', 'Advanced Deep Navy');
+  else setCabinetColor('#1e3a63', 'Crystal Marine');
+  updateSwatchBorders('.cab-swatch', isAdv ? '#15294a' : '#1e3a63', 'border-sky-400');
+
+  buildKitchen();
+  showInspector(null);
+  renderSidebar();
+}
+
+function updateSwatchBorders(selector, activeHex, ringClass) {
+  document.querySelectorAll(selector).forEach(b => {
+    const val = (b.dataset.cab || b.dataset.puja || '').toLowerCase();
+    const match = val === activeHex.toLowerCase();
+    b.classList.toggle('border-2', match);
+    b.classList.toggle(ringClass, match);
+    b.classList.toggle('border-slate-500', !match);
+  });
+}
+
 // ============================================================================
-// 6. UI CONTROLS
+// 6. UI CONTROLS (Maker Tabs, Plan Selector, Fillers, Color Palettes)
 // ============================================================================
+document.getElementById('maker-artistic').addEventListener('click', () => switchMaker('artistic'));
+document.getElementById('maker-advanced').addEventListener('click', () => switchMaker('advanced'));
+
+document.getElementById('btn-fillers').addEventListener('click', (e) => {
+  highlightFillers = !highlightFillers;
+  e.target.classList.toggle('active', highlightFillers);
+  fillerMeshes.forEach(m => { m.material = highlightFillers ? MAT.fillerHL : MAT.marine; });
+});
+
+document.querySelectorAll('.cab-swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setCabinetColor(btn.dataset.cab, btn.dataset.name);
+    document.getElementById('cab-custom').value = btn.dataset.cab;
+    updateSwatchBorders('.cab-swatch', btn.dataset.cab, 'border-sky-400');
+  });
+});
+document.getElementById('cab-custom').addEventListener('input', (e) => {
+  setCabinetColor(e.target.value, 'Custom ' + e.target.value.toUpperCase());
+  updateSwatchBorders('.cab-swatch', '', 'border-sky-400');
+});
+
+document.querySelectorAll('.puja-swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setPujaColor(btn.dataset.puja, btn.dataset.name);
+    document.getElementById('puja-custom').value = btn.dataset.puja;
+    updateSwatchBorders('.puja-swatch', btn.dataset.puja, 'border-amber-400');
+  });
+});
+document.getElementById('puja-custom').addEventListener('input', (e) => {
+  setPujaColor(e.target.value, 'Custom ' + e.target.value.toUpperCase());
+  updateSwatchBorders('.puja-swatch', '', 'border-amber-400');
+});
+
 [1, 2, 3].forEach(n => {
   document.getElementById('opt-' + n).addEventListener('click', () => {
     currentPlan = n;
