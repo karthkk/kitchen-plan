@@ -144,17 +144,8 @@
             <span>Cabinet Color</span>
             <span id="cab-color-label" class="text-sky-300 font-normal normal-case">Crystal Marine</span>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button data-cab="#1e3a63" data-name="Crystal Marine" title="Crystal Marine" class="cab-swatch w-6 h-6 rounded-md border-2 border-sky-400 cursor-pointer" style="background:#1e3a63"></button>
-            <button data-cab="#15294a" data-name="Advanced Deep Navy" title="Advanced Deep Navy" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#15294a"></button>
-            <button data-cab="#2e4d6b" data-name="Slate Blue" title="Slate Blue" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2e4d6b"></button>
-            <button data-cab="#2e4a3f" data-name="Forest Sage" title="Forest Sage" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2e4a3f"></button>
-            <button data-cab="#b6ada0" data-name="Warm Greige" title="Warm Greige" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#b6ada0"></button>
-            <button data-cab="#eceae4" data-name="Matte White" title="Matte White" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#eceae4"></button>
-            <button data-cab="#2c323b" data-name="Charcoal Matte" title="Charcoal Matte" class="cab-swatch w-6 h-6 rounded-md border border-slate-500 cursor-pointer" style="background:#2c323b"></button>
-            <label title="Custom Cabinet Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
-              +<input id="cab-custom" type="color" value="#1e3a63" class="opacity-0 absolute inset-0 cursor-pointer" />
-            </label>
+          <div id="cab-swatch-row" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Populated dynamically per Maker (Artistic Azul Marino palette vs all 12 official Advanced Cabinets framed colors!) -->
           </div>
         </div>
         <div>
@@ -1050,20 +1041,58 @@ function solveWestLayout(maker = currentMaker, plan = currentPlan, pStart = puja
   return { isAdv, cookW, towerW, repvW, zStart, westRun, flankW, fillerW, upperW, baseSku, upperSku };
 }
 
-function setCabinetColor(hex, label) {
-  // Tint white-neutral micro-grain base via canvas for true matte finish
+const MAKER_PALETTES = {
+  artistic: [
+    { hex: '#1D3E59', name: 'Azul Marino (BM 2059-10)', wood: false },
+    { hex: '#1e3a63', name: 'Crystal Marine', wood: false },
+    { hex: '#2F3D4C', name: 'SW Naval', wood: false },
+    { hex: '#434B56', name: 'BM Hale Navy', wood: false },
+    { hex: '#2e4a3f', name: 'Forest Sage', wood: false },
+    { hex: '#b6ada0', name: 'Warm Greige', wood: false },
+    { hex: '#eceae4', name: 'Matte White', wood: false },
+    { hex: '#2c323b', name: 'Charcoal Matte', wood: false },
+  ],
+  // Official 12 Framed Cabinet colors from https://advanced-cabinet.com/framed-cabinets
+  advanced: [
+    { hex: '#183354', name: 'Marine Blue', wood: false },
+    { hex: '#f4f3ee', name: 'Siena White', wood: false },
+    { hex: '#efeee9', name: 'Elegant Shaker White', wood: false },
+    { hex: '#f8f9fa', name: 'Snow White', wood: false },
+    { hex: '#e9e2d2', name: 'Ivory Shaker', wood: false },
+    { hex: '#c8c6c0', name: 'Dove Gray', wood: false },
+    { hex: '#a4a7a9', name: 'Siena Gray', wood: false },
+    { hex: '#8e9599', name: 'French Gray', wood: false },
+    { hex: '#5b6167', name: 'Dark Gray Shaker', wood: false },
+    { hex: '#3d4349', name: 'Charcoal Gray', wood: false },
+    { hex: '#b78f66', name: 'Mingo Oak', wood: true },
+    { hex: '#8c5630', name: 'Oxford Toffee', wood: true },
+  ]
+};
+
+function setCabinetColor(hex, label, isWood = false) {
   const c = new THREE.Color(hex);
-  const darker = c.clone().multiplyScalar(0.86);
-  const bevel = c.clone().multiplyScalar(0.76);
-  const toe = c.clone().multiplyScalar(0.68);
-  MAT.marine.map = null;
-  MAT.marine.color.copy(c);
+  const darker = c.clone().multiplyScalar(0.88);
+  const bevel = c.clone().multiplyScalar(0.78);
+  const toe = c.clone().multiplyScalar(0.70);
+  if (isWood) {
+    const woodTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = hex;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(30,15,5,0.13)' : 'rgba(255,235,205,0.08)';
+        ctx.fillRect((i / 120) * w, 0, 2.5, h);
+      }
+    }, 1, 1);
+    MAT.marine.map = woodTex; MAT.marine.color.setHex(0xffffff);
+    MAT.marinePanel.map = woodTex; MAT.marinePanel.color.setHex(0xe8e0d6);
+    MAT.marineBevel.map = woodTex; MAT.marineBevel.color.setHex(0xd6cbc0);
+  } else {
+    MAT.marine.map = null; MAT.marine.color.copy(c);
+    MAT.marinePanel.map = null; MAT.marinePanel.color.copy(darker);
+    MAT.marineBevel.map = null; MAT.marineBevel.color.copy(bevel);
+  }
   MAT.marine.needsUpdate = true;
-  MAT.marinePanel.map = null;
-  MAT.marinePanel.color.copy(darker);
   MAT.marinePanel.needsUpdate = true;
-  MAT.marineBevel.map = null;
-  MAT.marineBevel.color.copy(bevel);
   MAT.marineBevel.needsUpdate = true;
   MAT.toekick.color.copy(toe);
   MAT.marineXray.color.copy(c);
@@ -1073,6 +1102,35 @@ function setCabinetColor(hex, label) {
     document.getElementById('cab-color-label').textContent = label;
     document.getElementById('leg-cab-name').textContent = `${label} (${currentMaker === 'artistic' ? 'Artistic' : 'Advanced'})`;
   }
+}
+
+function renderCabinetSwatches(activeHex) {
+  const row = document.getElementById('cab-swatch-row');
+  row.innerHTML = '';
+  const list = MAKER_PALETTES[currentMaker];
+  list.forEach(item => {
+    const b = document.createElement('button');
+    const isAct = item.hex.toLowerCase() === (activeHex || list[0].hex).toLowerCase();
+    b.className = `cab-swatch w-6 h-6 rounded-md cursor-pointer ${isAct ? 'border-2 border-sky-400' : 'border border-slate-500'}`;
+    b.style.background = item.hex;
+    b.title = item.name + (item.wood ? ' (Wood)' : '');
+    b.dataset.cab = item.hex;
+    b.dataset.name = item.name;
+    b.addEventListener('click', () => {
+      setCabinetColor(item.hex, item.name, item.wood);
+      renderCabinetSwatches(item.hex);
+    });
+    row.appendChild(b);
+  });
+  const lbl = document.createElement('label');
+  lbl.title = 'Custom Cabinet Color';
+  lbl.className = 'w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative';
+  lbl.innerHTML = `+<input id="cab-custom" type="color" value="${activeHex || list[0].hex}" class="opacity-0 absolute inset-0 cursor-pointer" />`;
+  lbl.querySelector('input').addEventListener('input', (e) => {
+    setCabinetColor(e.target.value, 'Custom ' + e.target.value.toUpperCase(), false);
+    updateSwatchBorders('.cab-swatch', '', 'border-sky-400');
+  });
+  row.appendChild(lbl);
 }
 
 function setPujaColor(hex, label) {
@@ -1933,9 +1991,9 @@ function switchMaker(maker) {
     ? 'Advanced Cabinets • Standard 3"-Increment SKUs fitted to your exact kitchen dimensions • Toggle "Highlight Fillers"'
     : 'Artistic Kitchen • Crystal Dalton Matte Marine (Frameless, Exact Custom Widths, Zero Fillers) • Click any cabinet for specs';
 
-  if (isAdv) setCabinetColor('#15294a', 'Advanced Deep Navy');
-  else setCabinetColor('#1e3a63', 'Crystal Marine');
-  updateSwatchBorders('.cab-swatch', isAdv ? '#15294a' : '#1e3a63', 'border-sky-400');
+  const defItem = MAKER_PALETTES[maker][0];
+  setCabinetColor(defItem.hex, defItem.name, defItem.wood);
+  renderCabinetSwatches(defItem.hex);
 
   buildKitchen();
   updateDynamicLabels();
@@ -1967,18 +2025,6 @@ document.getElementById('btn-fillers').addEventListener('click', (e) => {
   highlightFillers = !highlightFillers;
   e.target.classList.toggle('active', highlightFillers);
   fillerMeshes.forEach(m => { m.material = highlightFillers ? MAT.fillerHL : MAT.marine; });
-});
-
-document.querySelectorAll('.cab-swatch').forEach(btn => {
-  btn.addEventListener('click', () => {
-    setCabinetColor(btn.dataset.cab, btn.dataset.name);
-    document.getElementById('cab-custom').value = btn.dataset.cab;
-    updateSwatchBorders('.cab-swatch', btn.dataset.cab, 'border-sky-400');
-  });
-});
-document.getElementById('cab-custom').addEventListener('input', (e) => {
-  setCabinetColor(e.target.value, 'Custom ' + e.target.value.toUpperCase());
-  updateSwatchBorders('.cab-swatch', '', 'border-sky-400');
 });
 
 document.querySelectorAll('.puja-swatch').forEach(btn => {
@@ -2124,6 +2170,8 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+setCabinetColor(MAKER_PALETTES.artistic[0].hex, MAKER_PALETTES.artistic[0].name, false);
+renderCabinetSwatches(MAKER_PALETTES.artistic[0].hex);
 buildKitchen();
 updateDynamicLabels();
 renderSidebar();
