@@ -1,1 +1,3 @@
 *.pdf
+*.csv
+verify_kitchen_plan.py
