@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen Remodel — 3D/4D Interactive Plan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0f172a; color: #f8fafc; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    #viewport { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .pill { transition: all .15s ease; }
+    .pill.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 600; }
+    .zone-card.active { border-color: #38bdf8; background: rgba(56,189,248,0.12); }
+    .dim-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .dim-label.accent { border-color: #38bdf8; color: #7dd3fc; }
+    .dim-label.amber { border-color: #f59e0b; color: #fde68a; }
+    .dim-label.green { border-color: #34d399; color: #a7f3d0; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="flex flex-col h-screen">
+
+  <!-- Header Toolbar -->
+  <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-900 border-b border-slate-700/80 shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-4 h-4 rounded-sm border border-slate-500" style="background:#1e3a63;" title="Matte Marine Paint"></div>
+      <div>
+        <h1 class="text-sm font-semibold text-slate-100 leading-tight">Kitchen Remodel — 30" Impulse Labs + Dekton Bering + Poetry Stone + 4D Rotimatic</h1>
+        <p class="text-xs text-slate-400">Matte Dalton Marine • Breakfast Bar Stools • 24" Puja • Vessel Sink • Under-Cabinet &amp; Toekick LEDs • Full Lit Ceiling</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-xs text-slate-400 mr-0.5">Plan:</span>
+      <button id="opt-1" class="pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
+        1: 29.5" Flanks + 24" Speed Oven Tower
+      </button>
+      <button id="opt-2" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
+        2: 26.5" Flanks + 30" Speed Oven Tower
+      </button>
+      <button id="opt-3" class="pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">
+        3: 41.5" MEGA Flanks + Tower Across Fridge
+      </button>
+      <div class="w-px h-5 bg-slate-700 mx-1"></div>
+      <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Battery Cutaway</button>
+      <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">LED Strips: ON</button>
+      <button id="btn-light" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 cursor-pointer">Evening Mood</button>
+      <a href="./index.html" download="index.html" class="pill text-xs px-2.5 py-1 rounded-md border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/70 cursor-pointer">Download HTML</a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+    <!-- 3D Viewport -->
+    <div id="viewport">
+      <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+      <!-- Camera Presets -->
+      <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-20">
+        <button data-cam="overview" class="cam-btn pill active text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Overview</button>
+        <button data-cam="inside" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Inside (See Roof &amp; Lights)</button>
+        <button data-cam="cooktop" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">30" Impulse Wall</button>
+        <button data-cam="rotimatic" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">4D Rotimatic</button>
+        <button data-cam="bar" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Breakfast Bar</button>
+        <button data-cam="sink" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Chrome Apron Sink</button>
+        <button data-cam="microwave" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Speed Oven Tower</button>
+        <button data-cam="puja" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">24" Puja</button>
+        <button data-cam="top" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/85 backdrop-blur cursor-pointer">Top-Down Plan</button>
+      </div>
+
+      <!-- On-Screen Zoom Controls (+ / - / Reset) -->
+      <div class="absolute top-3 right-3 flex flex-col gap-1 z-20">
+        <button id="zoom-in" title="Zoom In" class="w-9 h-9 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-100 text-lg font-bold flex items-center justify-center shadow-md cursor-pointer">+</button>
+        <button id="zoom-out" title="Zoom Out" class="w-9 h-9 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-100 text-lg font-bold flex items-center justify-center shadow-md cursor-pointer">&minus;</button>
+        <button id="zoom-reset" title="Reset View" class="w-9 h-8 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center shadow-md cursor-pointer">1:1</button>
+      </div>
+
+      <!-- Material Legend -->
+      <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg border border-slate-700/80 bg-slate-900/85 backdrop-blur text-xs text-slate-300 z-20">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#1e3a63"></span>Matte Marine Dalton</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#eef1f4"></span>Dekton Bering (Counter + Backsplash)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#9ea19f"></span>Bedrosians Poetry Stone (Matte)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#8c5a32"></span>Aged Cedar Puja</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-white/20" style="background:#fde68a"></span>LED Strips</span>
+      </div>
+
+      <!-- Click-to-Inspect Card (updates when clicking ANY cabinet or appliance in 3D!) -->
+      <div id="inspector-card" class="absolute bottom-3 right-3 w-80 max-w-[92%] px-4 py-3 rounded-xl border border-slate-700 bg-slate-900/94 backdrop-blur-md text-xs z-20 shadow-2xl">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div id="insp-badge" class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Click any cabinet or appliance</div>
+            <div id="insp-title" class="text-sm font-semibold text-slate-100 mt-0.5 leading-snug">Interactive 3D Inspector</div>
+          </div>
+          <button id="insp-close" class="hidden text-slate-400 hover:text-slate-100 text-sm px-1 cursor-pointer" title="Clear selection">&times;</button>
+        </div>
+        <div id="insp-dims" class="mt-2 px-2 py-1 rounded bg-slate-800/90 border border-slate-700/80 text-sky-200 font-mono text-[11px] hidden"></div>
+        <div id="insp-desc" class="text-slate-300 mt-1.5 leading-relaxed">Click directly on any cabinet, drawer, countertop, floor tile, or appliance in the 3D kitchen to view its exact dimensions and recommended brands/models.</div>
+        <div id="insp-brands" class="mt-2 pt-2 border-t border-slate-700/80 hidden">
+          <div class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Possible Brands &amp; Models</div>
+          <div id="insp-brands-text" class="text-slate-200 mt-0.5 leading-relaxed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-84 max-w-[330px] shrink-0 border-l border-slate-700/80 bg-slate-900 flex flex-col overflow-hidden z-20">
+      <div class="px-4 py-2.5 border-b border-slate-700/80 flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Placement Plan &amp; Specs</h2>
+        <span class="text-xs text-slate-500">Scroll / + − to zoom</span>
+      </div>
+      <div id="zone-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="p-3 border-t border-slate-700/80 bg-slate-950/60 text-xs text-slate-400 space-y-1">
+        <div class="font-semibold text-slate-200">Updated Spec Highlights</div>
+        <div>• <b>30" Impulse Labs</b> ($6,999) + <b>36" Pro Overhang Hood</b></div>
+        <div>• <b>Rotimatic</b> (15.7"×15.7"×14.2"): South Peninsula next to Instant Pot</div>
+        <div>• <b>Breakfast Bar</b>: 14" Dekton Bering overhang + 3 counter stools</div>
+        <div>• <b>Chrome Apron Sink</b>: flush w/ counter, lowered doors below</div>
+      </div>
+    </aside>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ============================================================================
+// 1. RENDERER, SCENE, ENVIRONMENT & NATURAL WINDOW SUNLIGHT
+// ============================================================================
+const container = document.getElementById('viewport');
+const labelsLayer = document.getElementById('labels-layer');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdce6f0);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.42;
+
+const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 1, 1800);
+camera.position.set(66, 62, 260);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enableZoom = true;
+controls.zoomSpeed = 1.3;
+controls.maxPolarAngle = Math.PI * 0.498;
+controls.minDistance = 22;
+controls.maxDistance = 520;
+controls.target.set(68, 42, 86);
+
+// Base Hemisphere Light
+const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x9c9ea0, 0.65);
+scene.add(hemiLight);
+
+// Realistic Sun streaming through the East Kitchen Window (x = 138, z = 70)!
+const windowSun = new THREE.DirectionalLight(0xfff4dd, 2.2);
+windowSun.position.set(270, 128, 74);
+windowSun.target.position.set(60, 20, 72);
+windowSun.castShadow = true;
+windowSun.shadow.mapSize.set(2048, 2048);
+windowSun.shadow.camera.near = 40;
+windowSun.shadow.camera.far = 520;
+windowSun.shadow.camera.left = -160;
+windowSun.shadow.camera.right = 160;
+windowSun.shadow.camera.top = 150;
+windowSun.shadow.camera.bottom = -150;
+windowSun.shadow.bias = -0.0004;
+scene.add(windowSun);
+scene.add(windowSun.target);
+
+// Soft Sky Bounce coming straight through the window opening
+const windowFill = new THREE.SpotLight(0xfff6e5, 3200, 260, Math.PI * 0.36, 0.55, 1.4);
+windowFill.position.set(162, 74, 70);
+windowFill.target.position.set(64, 24, 72);
+scene.add(windowFill);
+scene.add(windowFill.target);
+
+// Soft Interior Fill
+const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.38);
+fillLight.position.set(-120, 110, -80);
+scene.add(fillLight);
+
+// Recessed Ceiling Can Lights (96" main + 84" dropped ceiling + Puja warm spotlight)
+const canLightSpecs = [
+  [46, 94.5, 52, 0xfff2dc, 1050],
+  [94, 94.5, 52, 0xfff2dc, 1050],
+  [46, 94.5, 110, 0xfff2dc, 1050],
+  [94, 94.5, 110, 0xfff2dc, 1050],
+  [54, 82.5, 158, 0xfff0d4, 950],
+  [104, 82.5, 158, 0xfff0d4, 950],
+  [12, 74.0, 12, 0xffd28a, 1400], // Puja warm accent
+];
+const ceilingLights = [];
+canLightSpecs.forEach(([x, y, z, col, intensity]) => {
+  const pl = new THREE.PointLight(col, intensity, 180, 1.75);
+  pl.position.set(x, y, z);
+  scene.add(pl);
+  ceilingLights.push({ light: pl, base: intensity });
+});
+
+// Under-cabinet & under-counter LED strip glow lights
+const stripPointLights = [];
+[
+  [16, 48, 52], [16, 48, 108], [122, 48, 40], [122, 48, 124], // Under-cabinet counter wash
+  [30, 5, 76], [30, 5, 130], [106, 5, 76], [104, 5, 146]      // Under-counter toekick floor wash
+].forEach(([x, y, z], i) => {
+  const pl = new THREE.PointLight(0xffebc2, i < 4 ? 320 : 210, 68, 1.8);
+  pl.position.set(x, y, z);
+  scene.add(pl);
+  stripPointLights.push(pl);
+});
+
+// ============================================================================
+// 2. HIGH-RES PROCEDURAL PBR TEXTURES
+// ============================================================================
+function makeCanvasTex(w, h, fn, repX = 1, repY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repX, repY);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// 1) Bedrosians Poetry Stone (Grey, Matte) — 12"x24" limestone-look porcelain
+const poetryStoneTex = makeCanvasTex(1024, 1024, (ctx, w, h) => {
+  ctx.fillStyle = '#9ca09e';
+  ctx.fillRect(0, 0, w, h);
+  const rows = 8, cols = 4;
+  const tw = w / cols, th = h / rows;
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * (tw * 0.5);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * tw + offset;
+      const y = r * th;
+      const v = (((r * 17 + c * 31) & 15) - 7) * 1.4;
+      ctx.fillStyle = `rgb(${Math.round(156+v)},${Math.round(158+v)},${Math.round(156+v*0.9)})`;
+      ctx.fillRect(x + 2, y + 2, tw - 4, th - 4);
+      for (let m = 0; m < 5; m++) {
+        const mx = x + ((m * 73 + r * 41 + c * 19) % Math.max(1, Math.floor(tw - 10))) + 5;
+        const my = y + ((m * 53 + c * 29 + r * 13) % Math.max(1, Math.floor(th - 10))) + 5;
+        const grd = ctx.createRadialGradient(mx, my, 4, mx, my, 46);
+        grd.addColorStop(0, m % 2 === 0 ? 'rgba(215,217,214,0.14)' : 'rgba(115,118,116,0.13)');
+        grd.addColorStop(1, 'rgba(158,160,158,0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(x + 2, y + 2, tw - 4, th - 4);
+      }
+      ctx.fillStyle = 'rgba(95,98,97,0.08)';
+      for (let s = 0; s < 16; s++) {
+        const sx = x + ((s * 43 + r * 19) % Math.floor(tw - 6)) + 3;
+        const sy = y + ((s * 29 + c * 37) % Math.floor(th - 6)) + 3;
+        ctx.fillRect(sx, sy, 2, 1.5);
+      }
+    }
+  }
+  ctx.strokeStyle = 'rgba(115,118,117,0.65)';
+  ctx.lineWidth = 2.4;
+  for (let r = 0; r <= rows; r++) {
+    ctx.beginPath(); ctx.moveTo(0, r * th); ctx.lineTo(w, r * th); ctx.stroke();
+    const offset = (r % 2) * (tw * 0.5);
+    for (let c = 0; c <= cols; c++) {
+      const gx = (c * tw + offset) % w;
+      ctx.beginPath(); ctx.moveTo(gx, r * th); ctx.lineTo(gx, (r + 1) * th); ctx.stroke();
+    }
+  }
+}, 2.5, 3.0);
+
+// 2) Dekton Bering (Enhanced with fine gray mineral grains, crystalline flecks & irregular gray node veins!)
+const dektonBeringTex = makeCanvasTex(1024, 1024, (ctx, w, h) => {
+  ctx.fillStyle = '#f2f4f6';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle multi-layered arctic quartzite mineral clouds
+  for (let i = 0; i < 24; i++) {
+    const cx = (i * 197 + 43) % w, cy = (i * 271 + 29) % h;
+    const rad = 90 + (i % 4) * 55;
+    const grd = ctx.createRadialGradient(cx, cy, 6, cx, cy, rad);
+    grd.addColorStop(0, i % 3 === 0 ? 'rgba(176,184,193,0.18)' : 'rgba(205,210,215,0.13)');
+    grd.addColorStop(1, 'rgba(242,244,246,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Fine gray mineral grains & crystalline speckles embedded in stone
+  for (let i = 0; i < 4200; i++) {
+    const gx = (i * 397 + (i % 7) * 53) % w;
+    const gy = (i * 613 + (i % 11) * 37) % h;
+    const alpha = (i % 5 === 0) ? 0.24 : 0.12;
+    const tone = 115 + (i % 45);
+    ctx.fillStyle = `rgba(${tone},${tone + 3},${tone + 7},${alpha})`;
+    const sz = (i % 13 === 0) ? 2.4 : 1.3;
+    ctx.fillRect(gx, gy, sz, sz);
+  }
+
+  // Irregular stone-gray & cool-taupe branching veins connecting at subtle "nodes"
+  for (let i = 0; i < 28; i++) {
+    const strong = i % 4 === 0;
+    ctx.strokeStyle = strong ? 'rgba(105,114,124,0.42)' : 'rgba(138,146,156,0.24)';
+    ctx.lineWidth = strong ? 2.6 : 1.15;
+    ctx.beginPath();
+    let x = (i * 83 + 17) % w, y = 0;
+    ctx.moveTo(x, y);
+    for (let s = 1; s <= 18; s++) {
+      const dx = Math.sin(i * 1.7 + s * 1.15) * 30 + Math.cos(i * 0.9 + s * 2.1) * 14;
+      x += dx;
+      y = (s / 18) * h;
+      ctx.lineTo(x, y);
+      // Secondary wispy branch off a node
+      if (strong && s % 5 === 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(128,136,146,0.22)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + (s % 2 ? 42 : -38), y + 36);
+        ctx.lineTo(x + (s % 2 ? 68 : -64), y + 72);
+        ctx.stroke();
+        ctx.restore();
+        ctx.moveTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+}, 1, 1);
+
+// 3) Matte Marine Paint micro-grain
+const matteMarineTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#1e3a63';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    const x = (i * 73) % w, y = (i * 137) % h;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.025)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+}, 2, 2);
+
+const oakPujaTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#8e5d36';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) {
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(55,30,12,0.16)' : 'rgba(220,175,125,0.09)';
+    ctx.fillRect((i / 140) * w, 0, 2.5, h);
+  }
+}, 1, 1);
+
+const stainlessTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#d3d7dc';
+  ctx.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 2) {
+    ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect(0, y, w, 1);
+  }
+}, 1, 1);
+
+// 30" Impulse Labs 4-Burner Glass Cooktop
+const cooktop30Tex = makeCanvasTex(1024, 700, (ctx, w, h) => {
+  ctx.fillStyle = '#101318';
+  ctx.fillRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, 'rgba(255,255,255,0.06)');
+  g.addColorStop(1, 'rgba(255,255,255,0.02)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // 4 burners neatly arranged on 30" Impulse glass
+  const zones = [
+    [0.26, 0.34, 0.145, true],
+    [0.26, 0.68, 0.115, false],
+    [0.74, 0.34, 0.155, false],
+    [0.74, 0.68, 0.125, true],
+  ];
+  zones.forEach(([zx, zy, r, active]) => {
+    const cx = zx * w, cy = zy * h, rad = r * w;
+    ctx.strokeStyle = active ? '#38bdf8' : 'rgba(180,195,215,0.45)';
+    ctx.lineWidth = active ? 5 : 3;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, rad * 0.56, 0, Math.PI * 2); ctx.stroke();
+  });
+  ctx.fillStyle = 'rgba(226,232,240,0.7)';
+  ctx.font = '600 24px system-ui, sans-serif';
+  ctx.fillText('IMPULSE  30"', w * 0.42, h * 0.92);
+});
+
+const speedOvenFaceTex = makeCanvasTex(512, 320, (ctx, w, h) => {
+  ctx.fillStyle = '#151920';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0a0d12';
+  ctx.fillRect(24, 62, w - 48, h - 84);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+  ctx.strokeRect(24, 62, w - 48, h - 84);
+  // Top digital touch control bar (MW + Air Fry + Convection)
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(24, 14, w - 48, 38);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('MW • AIR FRY • CONV', 42, 40);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText('375°F', w - 108, 40);
+});
+
+// Rotimatic OLED Display Texture
+const rotimaticScreenTex = makeCanvasTex(256, 160, (ctx, w, h) => {
+  ctx.fillStyle = '#090d14';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, w - 12, h - 12);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText('ROTIMATIC', 56, 44);
+  ctx.fillStyle = '#34d399';
+  ctx.font = '600 18px monospace';
+  ctx.fillText('ROASTING ROTI #4', 36, 86);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '15px monospace';
+  ctx.fillText('THICK: 2 | OIL: 1 | ROAST: 3', 14, 122);
+  // Play/Pause indicator
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(88, 134, 80, 12);
+});
+
+// Fresh Puffed Roti Texture (golden wheat with realistic roasted brown spots!)
+const rotiTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#e8c488';
+  ctx.fillRect(0, 0, w, h);
+  const grd = ctx.createRadialGradient(w/2, h/2, 10, w/2, h/2, w/2);
+  grd.addColorStop(0, '#f2d39c');
+  grd.addColorStop(0.75, '#ddb370');
+  grd.addColorStop(1, '#c59550');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+  // Roasted golden-brown blister spots
+  const spots = [[75,85,18],[165,92,22],[118,148,25],[178,168,16],[88,176,15],[132,68,14]];
+  spots.forEach(([sx, sy, sr]) => {
+    const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
+    sg.addColorStop(0, 'rgba(110,58,18,0.72)');
+    sg.addColorStop(0.6, 'rgba(145,82,28,0.35)');
+    sg.addColorStop(1, 'rgba(220,175,110,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+  });
+});
+
+// Exterior Sunlit Garden Backdrop (seen right through the kitchen window!)
+const gardenBackdropTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#7dd3fc');
+  sky.addColorStop(0.55, '#e0f2fe');
+  sky.addColorStop(1, '#fef9c3');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  // Soft sunlit distant tree foliage
+  const greens = ['#166534', '#15803d', '#22c55e', '#4ade80', '#86efac'];
+  for (let i = 0; i < 42; i++) {
+    ctx.fillStyle = greens[i % greens.length];
+    ctx.globalAlpha = 0.78;
+    const cx = (i * 67) % w;
+    const cy = h * 0.42 + ((i * 53) % (h * 0.58));
+    const r = 34 + (i % 5) * 16;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+});
+
+// PBR Materials
+const MAT = {
+  marine: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xffffff, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.2 }),
+  marinePanel: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xe9edf5, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.16 }),
+  marineBevel: new THREE.MeshStandardMaterial({ map: matteMarineTex, color: 0xd5dceb, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.16 }),
+  revealDark: new THREE.MeshStandardMaterial({ color: 0x0b1526, roughness: 0.95 }),
+  marineXray: new THREE.MeshStandardMaterial({ color: 0x1e3b68, roughness: 0.8, transparent: true, opacity: 0.22, depthWrite: false }),
+  toekick: new THREE.MeshStandardMaterial({ color: 0x132644, roughness: 0.88 }),
+  pujaOak: new THREE.MeshStandardMaterial({ map: oakPujaTex, roughness: 0.78, envMapIntensity: 0.18 }),
+  pujaOakDark: new THREE.MeshStandardMaterial({ map: oakPujaTex, color: 0xd6b89c, roughness: 0.82 }),
+  dekton: new THREE.MeshPhysicalMaterial({ map: dektonBeringTex, roughness: 0.12, metalness: 0.02, clearcoat: 0.82, clearcoatRoughness: 0.10 }),
+  backsplash: new THREE.MeshPhysicalMaterial({ map: dektonBeringTex, roughness: 0.14, metalness: 0.02, clearcoat: 0.72, clearcoatRoughness: 0.12 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xf0efec, roughness: 0.92, envMapIntensity: 0.14 }),
+  ceilingDown: new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: 0.94, side: THREE.FrontSide, envMapIntensity: 0.12 }),
+  soffitSide: new THREE.MeshStandardMaterial({ color: 0xeeede9, roughness: 0.92 }),
+  floor: new THREE.MeshStandardMaterial({ map: poetryStoneTex, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.16 }),
+  steel: new THREE.MeshStandardMaterial({ map: stainlessTex, roughness: 0.28, metalness: 0.80 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.08, metalness: 0.96, envMapIntensity: 1.15 }),
+  stoolSeat: new THREE.MeshStandardMaterial({ color: 0xb68658, roughness: 0.62, metalness: 0.02 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd4af5a, roughness: 0.30, metalness: 0.85 }),
+  darkGlass: new THREE.MeshPhysicalMaterial({ color: 0x0f131a, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 }),
+  windowGlass: new THREE.MeshPhysicalMaterial({ color: 0xe6f4ff, roughness: 0.05, transparent: true, opacity: 0.22, clearcoat: 1.0 }),
+  matteBlack: new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.55, metalness: 0.22 }),
+  ceramicWhite: new THREE.MeshPhysicalMaterial({ color: 0xfafaf8, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.12 }),
+  cooktop: new THREE.MeshPhysicalMaterial({ map: cooktop30Tex, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 }),
+  speedOvenFace: new THREE.MeshStandardMaterial({ map: speedOvenFaceTex, roughness: 0.15, metalness: 0.2 }),
+  rotiWhite: new THREE.MeshPhysicalMaterial({ color: 0xf5f6f8, roughness: 0.22, clearcoat: 0.65 }),
+  rotiDark: new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.40, metalness: 0.15 }),
+  rotiHopper: new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.12, transparent: true, opacity: 0.45, clearcoat: 0.9 }),
+  rotiScreen: new THREE.MeshBasicMaterial({ map: rotimaticScreenTex }),
+  rotiDisc: new THREE.MeshStandardMaterial({ map: rotiTex, roughness: 0.72 }),
+  leafDark: new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.68 }),
+  leafMid: new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.62 }),
+  leafLight: new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.58 }),
+  terracotta: new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.78 }),
+  battery: new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.35, metalness: 0.25, emissive: 0x0d9488, emissiveIntensity: 0.25 }),
+  diyaGold: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.9, emissive: 0xd97706, emissiveIntensity: 0.3 }),
+  emissiveWarm: new THREE.MeshBasicMaterial({ color: 0xfff6dd }),
+  ledStrip: new THREE.MeshBasicMaterial({ color: 0xffe8b3 }),
+  sunBeam: new THREE.MeshBasicMaterial({ color: 0xfff7d6, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }),
+  gardenBack: new THREE.MeshBasicMaterial({ map: gardenBackdropTex }),
+};
+
+// ============================================================================
+// 3. GEOMETRY BUILDERS
+// ============================================================================
+let rootGroup = new THREE.Group();
+scene.add(rootGroup);
+let labelAnchors = [];
+let highlightMeshes = new Map();
+let ledStripMeshes = [];
+let animRoti = null;      // Animated puffed roti sliding out of Rotimatic!
+let animSteam = [];       // Subtle steam puffs rising from fresh roti
+
+function registerMesh(mesh, zone) {
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  if (zone) {
+    mesh.userData.inspectId = zone;
+    if (!highlightMeshes.has(zone)) highlightMeshes.set(zone, []);
+    highlightMeshes.get(zone).push(mesh);
+  }
+  return mesh;
+}
+
+function addBox(parent, x, y, z, w, h, d, mat, zone = null) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x + w/2, y + h/2, z + d/2);
+  registerMesh(m, zone);
+  parent.add(m);
+  return m;
+}
+
+function addLEDStrip(parent, x, y, z, w, h, d) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT.ledStrip);
+  m.position.set(x + w/2, y + h/2, z + d/2);
+  parent.add(m);
+  ledStripMeshes.push(m);
+  return m;
+}
+
+// Realistic 3D Bevelled Shaker Door (Crystal Dalton Matte Marine)
+function addShakerDoor(parent, x, y, z, width, height, faceDir, matFrame, matPanel, pullType = 'vert', zone = null) {
+  const g = new THREE.Group();
+  const thick = 0.85;
+  const rail = Math.min(2.25, width * 0.16, height * 0.18);
+  const gap = 0.18;
+  const w = width - gap * 2;
+  const h = height - gap * 2;
+
+  if (!matFrame.transparent) {
+    const rev = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, height - 0.04, 0.25), MAT.revealDark);
+    rev.position.set(0, 0, -thick * 0.45);
+    g.add(rev);
+  }
+
+  const innerW = Math.max(0.5, w - rail * 1.8);
+  const innerH = Math.max(0.5, h - rail * 1.8);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(innerW, innerH, thick * 0.42), matPanel);
+  panel.position.set(0, 0, -thick * 0.14);
+  registerMesh(panel, zone);
+  g.add(panel);
+
+  if (!matFrame.transparent && innerW > 1.5 && innerH > 1.5) {
+    const bev = new THREE.Mesh(new THREE.BoxGeometry(innerW + 0.55, innerH + 0.55, thick * 0.62), MAT.marineBevel);
+    bev.position.set(0, 0, -thick * 0.06);
+    g.add(bev);
+  }
+
+  const topR = new THREE.Mesh(new THREE.BoxGeometry(w, rail, thick), matFrame);
+  topR.position.set(0, h/2 - rail/2, 0);
+  const botR = new THREE.Mesh(new THREE.BoxGeometry(w, rail, thick), matFrame);
+  botR.position.set(0, -h/2 + rail/2, 0);
+  const leftS = new THREE.Mesh(new THREE.BoxGeometry(rail, Math.max(0.2, h - rail * 2), thick), matFrame);
+  leftS.position.set(-w/2 + rail/2, 0, 0);
+  const rightS = new THREE.Mesh(new THREE.BoxGeometry(rail, Math.max(0.2, h - rail * 2), thick), matFrame);
+  rightS.position.set(w/2 - rail/2, 0, 0);
+  [topR, botR, leftS, rightS].forEach(p => { registerMesh(p, zone); g.add(p); });
+
+  if (pullType !== 'none') {
+    const pullG = new THREE.Group();
+    const len = pullType === 'horiz' ? Math.min(8, w * 0.38) : Math.min(6.5, h * 0.28);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, len, 10), MAT.brass);
+    if (pullType === 'horiz') bar.rotation.z = Math.PI / 2;
+    bar.position.z = thick/2 + 1.0;
+    pullG.add(bar);
+    [-len * 0.38, len * 0.38].forEach(off => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.0, 8), MAT.brass);
+      post.rotation.x = Math.PI / 2;
+      if (pullType === 'horiz') post.position.set(off, 0, thick/2 + 0.5);
+      else post.position.set(0, off, thick/2 + 0.5);
+      pullG.add(post);
+    });
+    if (pullType === 'vert-left') pullG.position.set(-w/2 + rail * 0.6, 0, 0);
+    else if (pullType === 'vert-right') pullG.position.set(w/2 - rail * 0.6, 0, 0);
+    else if (pullType === 'vert-bottom-left') pullG.position.set(-w/2 + rail * 0.6, -h/2 + len/2 + 2.2, 0);
+    else if (pullType === 'vert-bottom-right') pullG.position.set(w/2 - rail * 0.6, -h/2 + len/2 + 2.2, 0);
+    g.add(pullG);
+  }
+
+  if (faceDir === '+X') { g.rotation.y = Math.PI / 2; g.position.set(x, y + height/2, z + width/2); }
+  else if (faceDir === '-X') { g.rotation.y = -Math.PI / 2; g.position.set(x, y + height/2, z + width/2); }
+  else if (faceDir === '+Z') { g.position.set(x + width/2, y + height/2, z); }
+  else if (faceDir === '-Z') { g.rotation.y = Math.PI; g.position.set(x + width/2, y + height/2, z); }
+  parent.add(g);
+}
+
+function addBaseCabinet(parent, x, z, width, depth, faceDir, zone = null) {
+  const isX = (faceDir === '+X' || faceDir === '-X');
+  const bw = isX ? depth : width;
+  const bd = isX ? width : depth;
+  addBox(parent, x + (faceDir === '-X' ? 2.5 : 0), 0, z + (faceDir === '-Z' ? 2.5 : 0),
+    bw - (isX ? 2.5 : 0), 4, bd - (isX ? 0 : 2.5), MAT.toekick, zone);
+  addBox(parent, x, 4, z, bw, 30.5, bd, MAT.marine, zone);
+
+  // Under-counter toekick LED strip
+  if (faceDir === '+X') addLEDStrip(parent, x + depth - 2.4, 3.6, z + 0.5, 0.5, 0.4, width - 1);
+  else if (faceDir === '-X') addLEDStrip(parent, x + 2.0, 3.6, z + 0.5, 0.5, 0.4, width - 1);
+
+  const fx = faceDir === '+X' ? x + depth + 0.4 : (faceDir === '-X' ? x - 0.4 : x);
+  const fz = faceDir === '+Z' ? z + depth + 0.4 : (faceDir === '-Z' ? z - 0.4 : z);
+  addShakerDoor(parent, fx, 28, fz, width, 6.5, faceDir, MAT.marine, MAT.marinePanel, 'horiz', zone);
+
+  // Two doors opening OUTWARD from the center (pulls meet in the middle!)
+  const half = width / 2;
+  const flipCenter = (faceDir === '+X' || faceDir === '-Z');
+  const p1 = flipCenter ? 'vert-left' : 'vert-right';
+  const p2 = flipCenter ? 'vert-right' : 'vert-left';
+  if (isX) {
+    addShakerDoor(parent, fx, 4, z, half, 24, faceDir, MAT.marine, MAT.marinePanel, p1, zone);
+    addShakerDoor(parent, fx, 4, z + half, half, 24, faceDir, MAT.marine, MAT.marinePanel, p2, zone);
+  } else {
+    addShakerDoor(parent, x, 4, fz, half, 24, faceDir, MAT.marine, MAT.marinePanel, p1, zone);
+    addShakerDoor(parent, x + half, 4, fz, half, 24, faceDir, MAT.marine, MAT.marinePanel, p2, zone);
+  }
+}
+
+function addWallCabinet(parent, x, y, z, width, height, depth, faceDir, trimToY = 96, zone = null) {
+  const isX = (faceDir === '+X' || faceDir === '-X');
+  const bw = isX ? depth : width;
+  const bd = isX ? width : depth;
+  addBox(parent, x, y, z, bw, height, bd, MAT.marine, zone);
+  if (trimToY > y + height) {
+    addBox(parent, x, y + height, z, bw, trimToY - (y + height), bd, MAT.marine, zone);
+  }
+  // Under-cabinet warm LED task light strip!
+  if (faceDir === '+X') addLEDStrip(parent, x + 2.5, y - 0.35, z + 1, 0.8, 0.35, width - 2);
+  else if (faceDir === '-X') addLEDStrip(parent, x + depth - 3.3, y - 0.35, z + 1, 0.8, 0.35, width - 2);
+
+  const fx = faceDir === '+X' ? x + depth + 0.4 : (faceDir === '-X' ? x - 0.4 : x);
+  const fz = faceDir === '+Z' ? z + depth + 0.4 : (faceDir === '-Z' ? z - 0.4 : z);
+  if (width >= 22) {
+    const half = width / 2;
+    const flipCenter = (faceDir === '+X' || faceDir === '-Z');
+    const p1 = flipCenter ? 'vert-bottom-left' : 'vert-bottom-right';
+    const p2 = flipCenter ? 'vert-bottom-right' : 'vert-bottom-left';
+    if (isX) {
+      addShakerDoor(parent, fx, y, z, half, height, faceDir, MAT.marine, MAT.marinePanel, p1, zone);
+      addShakerDoor(parent, fx, y, z + half, half, height, faceDir, MAT.marine, MAT.marinePanel, p2, zone);
+    } else {
+      addShakerDoor(parent, x, y, fz, half, height, faceDir, MAT.marine, MAT.marinePanel, p1, zone);
+      addShakerDoor(parent, x + half, y, fz, half, height, faceDir, MAT.marine, MAT.marinePanel, p2, zone);
+    }
+  } else {
+    addShakerDoor(parent, fx, y, fz, width, height, faceDir, MAT.marine, MAT.marinePanel, 'vert-bottom-left', zone);
+  }
+}
+
+// Combined Built-In Speed Oven (Microwave + Air Fry + Convection)
+function addSpeedOven(parent, x, y, z, width, height, depth, faceDir = '+X', zone = 'microwave') {
+  const g = new THREE.Group();
+  addBox(g, 0, 0, 0, depth, height, width, MAT.steel, zone);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(width - 1.6, height - 1.6), MAT.speedOvenFace);
+  if (faceDir === '+X') {
+    face.rotation.y = Math.PI / 2;
+    face.position.set(depth + 0.14, height / 2, width / 2);
+  } else {
+    face.rotation.y = -Math.PI / 2;
+    face.position.set(-0.14, height / 2, width / 2);
+  }
+  g.add(face);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, width * 0.78, 12), MAT.steel);
+  handle.rotation.x = Math.PI / 2;
+  handle.position.set(faceDir === '+X' ? depth + 1.8 : -1.8, height * 0.72, width / 2);
+  registerMesh(handle, zone);
+  g.add(handle);
+  g.position.set(x, y, z);
+  parent.add(g);
+}
+
+// Chrome Apron-Front (Farmhouse) Kitchen Sink — flush with Dekton Bering counter, visible chrome front tub!
+function addChromeApronSink(parent, x, yCounterTop, z, zone = 'sink') {
+  const g = new THREE.Group();
+  const sinkD = 22.5, sinkW = 35.6, tubDepth = 9.2, wallT = 0.9;
+  const yBot = yCounterTop - tubDepth; // 26.8" -> deep recessed tub sitting cleanly above lowered doors!
+
+  // Prominent Chrome Apron Front (proud 1.2" past cabinet face, facing -X into kitchen!)
+  addBox(g, -1.2, yBot, 0, 1.5, tubDepth, sinkW, MAT.chrome, zone);
+  // Subtle curved/beveled chrome top lip flush with counter
+  addBox(g, -1.35, yCounterTop - 0.5, -0.1, 1.8, 0.55, sinkW + 0.2, MAT.chrome, zone);
+  // Basin bottom floor, back wall, north/south side walls (recessed below flush counter rim!)
+  addBox(g, 0, yBot, 0, sinkD, 0.8, sinkW, MAT.chrome, zone);
+  addBox(g, sinkD - wallT, yBot, 0, wallT, tubDepth, sinkW, MAT.chrome, zone);
+  addBox(g, 0, yBot, 0, sinkD, tubDepth, wallT, MAT.chrome, zone);
+  addBox(g, 0, yBot, sinkW - wallT, sinkD, tubDepth, wallT, MAT.chrome, zone);
+  // Recessed center drain + subtle bottom grid lines
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.25, 22), MAT.matteBlack);
+  drain.position.set(sinkD * 0.52, yBot + 0.85, sinkW / 2); g.add(drain);
+  const drainRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 2.0, 22), MAT.chrome);
+  drainRing.rotation.x = -Math.PI / 2; drainRing.position.set(sinkD * 0.52, yBot + 0.98, sinkW / 2); g.add(drainRing);
+
+  // Matching Polished Chrome Gooseneck Pull-Down Faucet behind sink
+  const fStem = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 11.5, 16), MAT.chrome);
+  fStem.position.set(sinkD + 1.4, yCounterTop + 5.75, sinkW / 2); registerMesh(fStem, zone); g.add(fStem);
+  const fArc = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.46, 12, 26, Math.PI), MAT.chrome);
+  fArc.position.set(sinkD - 3.0, yCounterTop + 11.5, sinkW / 2); registerMesh(fArc, zone); g.add(fArc);
+  const fNoz = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 3.0, 12), MAT.chrome);
+  fNoz.position.set(sinkD - 7.4, yCounterTop + 10.0, sinkW / 2); registerMesh(fNoz, zone); g.add(fNoz);
+
+  g.position.set(x, 0, z);
+  parent.add(g);
+}
+
+// Modern Counter-Height Bar Stool (25" seat height for 36" counter, matte-black legs + warm oak/cognac seat + low back!)
+function addBarStool(parent, cx, cz, zone = 'bar') {
+  const g = new THREE.Group();
+  const seatH = 25.0;
+  // 4 slightly splayed matte-black steel legs
+  [[-6.2, -6.2], [6.2, -6.2], [-6.2, 6.2], [6.2, 6.2]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.36, seatH, 10), MAT.matteBlack);
+    leg.position.set(lx, seatH / 2, lz);
+    leg.rotation.z = lx > 0 ? 0.06 : -0.06;
+    leg.rotation.x = lz > 0 ? -0.06 : 0.06;
+    registerMesh(leg, zone);
+    g.add(leg);
+  });
+  // Perimeter footrest bars at y = 8.5"
+  addBox(g, -6.4, 8.2, -6.4, 12.8, 0.55, 0.55, MAT.matteBlack, zone);
+  addBox(g, -6.4, 8.2,  5.85, 12.8, 0.55, 0.55, MAT.matteBlack, zone);
+  addBox(g, -6.4, 8.2, -6.4, 0.55, 0.55, 12.8, MAT.matteBlack, zone);
+  addBox(g,  5.85, 8.2, -6.4, 0.55, 0.55, 12.8, MAT.matteBlack, zone);
+  // Sculpted warm cognac/oak contoured seat pad
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(15.5, 2.2, 14.5), MAT.stoolSeat);
+  seat.position.set(0, seatH + 0.8, 0); registerMesh(seat, zone); g.add(seat);
+  // Sleek low curved backrest (facing North away from peninsula so sitter faces South into kitchen!)
+  const back = new THREE.Mesh(new THREE.BoxGeometry(15.2, 7.2, 1.8), MAT.stoolSeat);
+  back.position.set(0, seatH + 5.2, -6.5);
+  back.rotation.x = -0.14;
+  registerMesh(back, zone);
+  g.add(back);
+
+  g.position.set(cx, 0, cz);
+  parent.add(g);
+}
+
+// Lush 3D Potted Greenery (herbs / modern kitchen planter)
+function addPottedPlant(parent, cx, y, cz, scale = 1.0) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(2.6 * scale, 2.0 * scale, 4.2 * scale, 18), MAT.terracotta);
+  pot.position.y = 2.1 * scale; registerMesh(pot, null); g.add(pot);
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(2.3 * scale, 2.3 * scale, 0.4 * scale, 14), MAT.pujaOakDark);
+  soil.position.y = 4.0 * scale; g.add(soil);
+
+  const leafMats = [MAT.leafDark, MAT.leafMid, MAT.leafLight];
+  for (let i = 0; i < 14; i++) {
+    const ang = (i / 14) * Math.PI * 2 + (i % 3) * 0.2;
+    const rad = (1.1 + (i % 3) * 0.7) * scale;
+    const h = (5.0 + (i % 4) * 1.45) * scale;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry((1.25 + (i % 2) * 0.35) * scale, 10, 8), leafMats[i % 3]);
+    leaf.scale.set(1.2, 0.42, 0.75);
+    leaf.position.set(Math.cos(ang) * rad, h, Math.sin(ang) * rad);
+    leaf.rotation.set(0.35 * Math.sin(ang), -ang, 0.42 * Math.cos(ang));
+    registerMesh(leaf, null);
+    g.add(leaf);
+  }
+  g.position.set(cx, y, cz);
+  parent.add(g);
+}
+
+// Detailed Instant Pot
+function addInstantPot(parent, cx, y, cz, zone = 'instantpot') {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(6.3, 6.5, 2.2, 28), MAT.matteBlack);
+  base.position.y = 1.1; registerMesh(base, zone); g.add(base);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.2, 8.2, 28), MAT.steel);
+  body.position.y = 6.2; registerMesh(body, zone); g.add(body);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.2, 1.0), MAT.matteBlack);
+  panel.position.set(0, 6.0, -5.8); registerMesh(panel, zone); g.add(panel);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.3, 2.0, 28), MAT.matteBlack);
+  lid.position.y = 11.2; registerMesh(lid, zone); g.add(lid);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.2, 1.6), MAT.matteBlack);
+  handle.position.y = 12.6; registerMesh(handle, zone); g.add(handle);
+  const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 1.3, 12), MAT.steel);
+  valve.position.set(2.4, 12.5, 1.6); registerMesh(valve, zone); g.add(valve);
+  g.position.set(cx, y, cz);
+  parent.add(g);
+}
+
+// ============================================================================
+// REALISTIC 4D ANIMATED ROTIMATIC (15.7" W x 15.7" D x 14.8" H)
+// Placed on open 67" North Waterfall Peninsula facing South (+Z) into kitchen!
+// ============================================================================
+function addRotimatic4D(parent, x, y, z, rotY = 0, zone = 'rotimatic') {
+  const g = new THREE.Group();
+  const W = 15.7, D = 15.7, H = 14.2;
+
+  // Rubber feet & dark base plinth
+  addBox(g, 0.5, 0, 0.5, W - 1.0, 1.0, D - 1.0, MAT.rotiDark, zone);
+  // Main sleek glossy white lower & rear housing
+  addBox(g, 0, 1.0, 0, W, H - 3.6, D - 1.2, MAT.rotiWhite, zone);
+  // Signature dark slate recessed front face & side accent stripe
+  addBox(g, 0.4, 2.0, D - 1.5, W - 0.8, H - 5.2, 1.3, MAT.rotiDark, zone);
+  // Curved top lid hood housing
+  addBox(g, 0.2, H - 2.6, 0.2, W - 0.4, 2.2, D - 1.4, MAT.rotiWhite, zone);
+
+  // THREE TOP-LOADING HOPPER CONTAINERS (Flour, Water, Oil)
+  addBox(g, 1.2, H - 0.5, 1.8, 6.2, 2.2, 8.2, MAT.rotiHopper, zone);
+  addBox(g, 1.6, H - 0.4, 2.2, 5.4, 1.5, 7.4, new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.9 }), zone);
+  addBox(g, 8.0, H - 0.5, 1.8, 3.6, 2.2, 8.2, MAT.rotiHopper, zone);
+  addBox(g, 8.3, H - 0.4, 2.1, 3.0, 1.4, 7.6, new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.1, transparent: true, opacity: 0.55 }), zone);
+  addBox(g, 12.1, H - 0.5, 1.8, 2.4, 2.2, 8.2, MAT.rotiHopper, zone);
+  addBox(g, 12.4, H - 0.4, 2.1, 1.8, 1.2, 7.6, new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, roughness: 0.15, transparent: true, opacity: 0.7 }), zone);
+
+  // Angled Glowing Front OLED Display Screen
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.0), MAT.rotiScreen);
+  screen.position.set(W / 2, H - 4.0, D - 0.1);
+  screen.rotation.x = -0.18;
+  g.add(screen);
+
+  // Side ventilation grille slats
+  for (let i = 0; i < 6; i++) {
+    addBox(g, -0.1, 3.0 + i * 1.1, 3.0, 0.2, 0.35, 8.0, MAT.rotiDark, zone);
+    addBox(g, W - 0.1, 3.0 + i * 1.1, 3.0, 0.2, 0.35, 8.0, MAT.rotiDark, zone);
+  }
+
+  // Front Roti Dispensing Chute Slot + Pull-Out Stainless Catch Tray
+  addBox(g, 3.0, 3.0, D - 0.4, 9.7, 1.3, 0.8, MAT.matteBlack, zone);
+  addBox(g, 2.4, 1.2, D - 0.5, 10.9, 0.45, 7.6, MAT.steel, zone);
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 3.6, 0.4, 24), MAT.ceramicWhite);
+  plate.position.set(W / 2, 1.8, D + 3.4); registerMesh(plate, zone); g.add(plate);
+  for (let r = 0; r < 2; r++) {
+    const stackR = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.22, 22), MAT.rotiDisc);
+    stackR.position.set(W / 2, 2.1 + r * 0.25, D + 3.4); g.add(stackR);
+  }
+
+  const movingRoti = new THREE.Mesh(new THREE.SphereGeometry(3.3, 22, 14), MAT.rotiDisc);
+  movingRoti.scale.set(1.0, 0.14, 1.0);
+  movingRoti.position.set(W / 2, 3.4, D - 1.0);
+  registerMesh(movingRoti, zone);
+  g.add(movingRoti);
+  animRoti = { mesh: movingRoti, baseZ: D - 1.0, trayZ: D + 3.4, baseY: 3.4, trayY: 2.7 };
+
+  animSteam = [];
+  for (let s = 0; s < 3; s++) {
+    const puff = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    puff.position.set(W / 2 + (s - 1) * 1.1, 3.2, D + 3.4);
+    g.add(puff);
+    animSteam.push({ mesh: puff, phase: s * 2.1 });
+  }
+
+  g.rotation.y = rotY;
+  g.position.set(x, y, z);
+  parent.add(g);
+}
+
+// ============================================================================
+// 4. BUILD EXACT FLOOR PLAN (30" IMPULSE + 24" PUJA + FULL ROOF + BACKSPLASH)
+// ============================================================================
+let currentPlan = 1;
+let xrayMode = false;
+let showLabels = true;
+let ledsOn = true;
+let eveningMode = false;
+let focusedZone = null;
+
+function addLabel(text, x, y, z, style = '') {
+  labelAnchors.push({ text, pos: new THREE.Vector3(x, y, z), style });
+}
+
+function buildKitchen() {
+  scene.remove(rootGroup);
+  rootGroup = new THREE.Group();
+  scene.add(rootGroup);
+  labelAnchors = [];
+  highlightMeshes.clear();
+  ledStripMeshes = [];
+
+  // --- FLOOR & STEP ---
+  addBox(rootGroup, -36, -2, -52, 210, 2, 229, MAT.floor, 'floor');
+  addBox(rootGroup, -36, -9, 177, 210, 2, 85, MAT.floor, 'floor');
+  addBox(rootGroup, 0, -7, 176.5, 143, 7, 1.5, MAT.toekick);
+
+  // --- WALLS ---
+  addBox(rootGroup, -5, 0, -4, 5, 96, 181, MAT.wall); // West Wall
+  // East Wall split around Window Opening (z = 52..88, y = 44..84) so real sunlight & garden show through!
+  addBox(rootGroup, 138.125, 0, -4, 5, 96, 56, MAT.wall);      // North of window
+  addBox(rootGroup, 138.125, 0, 88, 5, 96, 89, MAT.wall);      // South of window
+  addBox(rootGroup, 138.125, 0, 52, 5, 44, 36, MAT.wall);      // Below window
+  addBox(rootGroup, 138.125, 84, 52, 5, 12, 36, MAT.wall);     // Header above window
+  // Crisp White Window Frame & Mullion + Glass
+  addBox(rootGroup, 137.8, 44, 52, 5.4, 1.4, 36, MAT.ceramicWhite); // Sill
+  addBox(rootGroup, 137.8, 82.6, 52, 5.4, 1.4, 36, MAT.ceramicWhite);
+  addBox(rootGroup, 137.8, 44, 52, 5.4, 40, 1.4, MAT.ceramicWhite);
+  addBox(rootGroup, 137.8, 44, 86.6, 5.4, 40, 1.4, MAT.ceramicWhite);
+  addBox(rootGroup, 139.8, 44, 69.5, 1.2, 40, 1.0, MAT.ceramicWhite); // Center mullion
+  const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(34, 37), MAT.windowGlass);
+  winGlass.rotation.y = -Math.PI / 2;
+  winGlass.position.set(140.4, 64, 70);
+  rootGroup.add(winGlass);
+
+  // Exterior Sunlit Garden Backdrop + 3D Foliage outside the window!
+  const gardenPlane = new THREE.Mesh(new THREE.PlaneGeometry(110, 90), MAT.gardenBack);
+  gardenPlane.rotation.y = -Math.PI / 2;
+  gardenPlane.position.set(192, 62, 70);
+  rootGroup.add(gardenPlane);
+  // 3D lush sunlit outdoor bushes right outside window
+  [[158, 40, 56, 14], [164, 46, 72, 17], [159, 42, 86, 15], [172, 64, 64, 18], [174, 68, 82, 16]].forEach(([gx, gy, gz, r], i) => {
+    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 === 0 ? MAT.leafMid : MAT.leafLight);
+    bush.position.set(gx, gy, gz);
+    rootGroup.add(bush);
+  });
+  // Soft volumetric sunbeam streaming diagonally through the window onto the kitchen!
+  const beamGeo = new THREE.PlaneGeometry(76, 36);
+  const beam1 = new THREE.Mesh(beamGeo, MAT.sunBeam);
+  beam1.position.set(106, 48, 70);
+  beam1.rotation.set(0.18, 0.0, -0.45);
+  rootGroup.add(beam1);
+
+  // Open Breakfast Bar on North side of North Peninsula (NO 42" pony wall blocking seating!)
+
+  // --- FULL ROOF / CEILING WITH RECESSED CAN LIGHTS (One-sided down so Top-Down sees right inside!) ---
+  // Main 96" Ceiling (z = -4..141)
+  const mainCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, 145), MAT.ceilingDown);
+  mainCeil.rotation.x = Math.PI / 2; // Normal points DOWN (-Y): visible from inside, invisible from above!
+  mainCeil.position.set(69.06, 96, 68.5);
+  rootGroup.add(mainCeil);
+
+  // Vertical bulkhead face where 2nd floor ceiling drops from 96" -> 84" at z = 141
+  addBox(rootGroup, -5, 84, 140.5, 148.125, 12, 1.0, MAT.soffitSide);
+  // Dropped 84" Ceiling (z = 141..177 — spans across BOTH Fridge & South Peninsula!)
+  const dropCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, 36), MAT.ceilingDown);
+  dropCeil.rotation.x = Math.PI / 2;
+  dropCeil.position.set(69.06, 84, 159);
+  rootGroup.add(dropCeil);
+
+  // Recessed Ceiling Can Fixtures (trim ring + warm LED lens)
+  [[46, 95.8, 52], [94, 95.8, 52], [46, 95.8, 110], [94, 95.8, 110], [54, 83.8, 158], [104, 83.8, 158]].forEach(([lx, ly, lz]) => {
+    const trim = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.6, 24), MAT.ceramicWhite);
+    trim.rotation.x = Math.PI / 2; trim.position.set(lx, ly, lz); rootGroup.add(trim);
+    const bulb = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), MAT.emissiveWarm);
+    bulb.rotation.x = Math.PI / 2; bulb.position.set(lx, ly - 0.05, lz); rootGroup.add(bulb);
+  });
+  addLabel('84" Dropped Ceiling (2nd Floor Starts Here)', 69, 88, 158, 'amber');
+
+  // ==========================================================================
+  // 24" PUJA ENCLOSURE (Aligned Flush with Peninsula & 24" Cabinets — Zero Jut-Out!)
+  // ==========================================================================
+  addBox(rootGroup, 0, 0, 24, 24, 96, 4, MAT.wall, 'puja');
+  addBox(rootGroup, 23.2, 0, 0, 1.3, 96, 24, MAT.pujaOak, 'puja');
+  addBox(rootGroup, 0, 0, 3, 23.2, 4, 19, MAT.toekick, 'puja');
+  addBox(rootGroup, 0, 4, 1, 23.2, 15, 23, MAT.pujaOak, 'puja');
+  addShakerDoor(rootGroup, 0, 4, 0.6, 23.2, 15, '-Z', MAT.pujaOak, MAT.pujaOakDark, 'horiz', 'puja');
+  addBox(rootGroup, 0, 19, 0, 24.5, 0.75, 24, MAT.dekton, 'puja');
+  addBox(rootGroup, 0.4, 19.75, 22.8, 22.8, 62, 1.2, MAT.pujaOak, 'puja');
+  for (let sx = 1.8; sx < 22.4; sx += 2.3) {
+    addBox(rootGroup, sx, 20.5, 22.2, 0.85, 60, 0.7, MAT.pujaOakDark, 'puja');
+  }
+  addBox(rootGroup, 1.2, 44, 12, 21.6, 1.4, 10.5, MAT.pujaOak, 'puja');
+  const diya = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 1.3, 1.5, 18), MAT.diyaGold);
+  diya.position.set(12, 20.6, 10); rootGroup.add(diya);
+  addLabel('24" Puja (Flush w/ Peninsula & Cabinets)', 12, 56, 6, 'amber');
+
+  // ==========================================================================
+  // WEST WALL KITCHEN RUN (149" TOTAL: z = 28..177) — NOW WITH 30" IMPULSE LABS!
+  //   Plan 1: 29.5" + 30" Impulse + 29.5" + 24" Speed Oven Tower + 36" Fridge = 149"
+  //   Plan 2: 26.5" + 30" Impulse + 26.5" + 30" Speed Oven Tower + 36" Fridge = 149"
+  //   Plan 3: 41.5" + 30" Impulse + 41.5" + (Tower across East!) + 36" Fridge = 149"
+  // ==========================================================================
+  const cookW   = 30; // 30-inch Impulse Labs Cooktop!
+  const towerW  = currentPlan === 1 ? 24 : (currentPlan === 2 ? 30 : 0);
+  const flankW  = (149 - 36 - cookW - towerW) / 2; // 29.5", 26.5", or 41.5"!
+  const zFlankN = 28;
+  const zCook   = zFlankN + flankW;
+  const zFlankS = zCook + cookW;
+  const zTower  = zFlankS + flankW;
+  const zFridge = zTower + towerW; // Always 141!
+
+  // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON WEST WALL (z = 28..zTower, full 36" height under 36" hood!)
+  addBox(rootGroup, 0, 36.0, zFlankN,      0.8, 18.2, flankW - 3, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 0, 36.0, zCook - 3,    0.8, 30.2, 36,         MAT.backsplash, 'countertop');
+  addBox(rootGroup, 0, 36.0, zFlankS + 3,  0.8, 18.2, flankW - 3, MAT.backsplash, 'countertop');
+
+  // 1) North Flanking Base + Wall Unit (Double doors open from the center outward!)
+  addBaseCabinet(rootGroup, 0, zFlankN, flankW, 24, '+X', 'flankBase');
+  addBox(rootGroup, 0, 34.5, zFlankN, 25.5, 1.5, flankW, MAT.dekton, 'countertop');
+  addWallCabinet(rootGroup, 0, 54, zFlankN, flankW - 3, 39.5, 13, '+X', 96, 'flankUpper');
+
+  // 2) 30" IMPULSE LABS COOKTOP + 2 DEEP 30" DRAWERS BELOW
+  const matCab = xrayMode ? MAT.marineXray : MAT.marine;
+  const matPan = xrayMode ? MAT.marineXray : MAT.marinePanel;
+
+  addBox(rootGroup, 0, 34.5, zCook, 25.5, 1.5, cookW, MAT.dekton, 'countertop');
+  addBox(rootGroup, 1.8, 36.0, zCook + 0.5, 21.5, 0.5, cookW - 1.0, MAT.cooktop, 'impulse');
+  for (let d = 0; d < 4; d++) {
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, 0.7, 20), MAT.steel);
+    dial.position.set(21.6, 36.7, zCook + 6.0 + d * 6.0);
+    registerMesh(dial, 'impulse');
+    rootGroup.add(dial);
+  }
+  addBox(rootGroup, 2.5, 29.5, zCook + 2.0, 19.5, 5.5, cookW - 4.0, MAT.battery, 'impulse');
+
+  // 30" Drawer Base Cabinet + Toekick LED
+  addBox(rootGroup, 0, 0, zCook, 21.5, 4, cookW, MAT.toekick, 'below');
+  addLEDStrip(rootGroup, 21.6, 3.6, zCook + 0.5, 0.5, 0.4, cookW - 1);
+  addBox(rootGroup, 0, 4, zCook, 24, 30.5, 1.2, matCab, 'below');
+  addBox(rootGroup, 0, 4, zCook + cookW - 1.2, 24, 30.5, 1.2, matCab, 'below');
+  addShakerDoor(rootGroup, 24.4, 27.0, zCook, cookW, 7.5, '+X', matCab, matPan, 'none', 'impulse');
+  addShakerDoor(rootGroup, 24.4, 15.5, zCook, cookW, 11.5, '+X', matCab, matPan, 'horiz', 'below');
+  addShakerDoor(rootGroup, 24.4, 4.0, zCook, cookW, 11.5, '+X', matCab, matPan, 'horiz', 'below');
+
+  // 36" Stainless Steel Chimney Hood (+3" pro capture overhang on each side of 30" cooktop!)
+  addBox(rootGroup, 0, 66, zCook - 2.5, 21, 3.2, 35, MAT.steel, 'hood');
+  const canopy = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 19.5, 9, 4), MAT.steel);
+  canopy.rotation.y = Math.PI / 4;
+  canopy.scale.set(0.72, 1, 1.22);
+  canopy.position.set(10.5, 73.5, zCook + cookW / 2);
+  registerMesh(canopy, 'hood');
+  rootGroup.add(canopy);
+  addBox(rootGroup, 0, 78, zCook + cookW/2 - 6.5, 13, 18, 13, MAT.steel, 'hood');
+  addBox(rootGroup, 14, 65.8, zCook + 4, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
+  addBox(rootGroup, 14, 65.8, zCook + cookW - 8, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
+
+  // 3) South Flanking Base + Wall Unit (Double doors open from the center outward!)
+  addBaseCabinet(rootGroup, 0, zFlankS, flankW, 24, '+X', 'flankBase');
+  addBox(rootGroup, 0, 34.5, zFlankS, 25.5, 1.5, flankW, MAT.dekton, 'countertop');
+  addWallCabinet(rootGroup, 0, 54, zFlankS + 3, flankW - 3, 39.5, 13, '+X', 96, 'flankUpper');
+
+  // 4) ERGONOMIC COMBINED SPEED OVEN TOWER ON WEST WALL (Plans 1 & 2)
+  if (currentPlan === 1 || currentPlan === 2) {
+    addBox(rootGroup, 0, 0, zTower, 24, 4, towerW, MAT.toekick, 'tower');
+    addLEDStrip(rootGroup, 24.0, 3.6, zTower + 0.5, 0.5, 0.4, towerW - 1);
+    addBox(rootGroup, 0, 4, zTower, 26, 92, towerW, MAT.marine, 'tower');
+    addShakerDoor(rootGroup, 26.4, 4, zTower, towerW, 16, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
+    addShakerDoor(rootGroup, 26.4, 20, zTower, towerW, 16, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
+    addSpeedOven(rootGroup, 2.0, 37, zTower + 0.5, towerW - 1, 19.5, 24.4, '+X', 'microwave');
+    // Upper tower doors opening outward from center (+X flip: p1=left, p2=right!)
+    addShakerDoor(rootGroup, 26.4, 58, zTower, towerW / 2, 35.5, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
+    addShakerDoor(rootGroup, 26.4, 58, zTower + towerW / 2, towerW / 2, 35.5, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'tower');
+  }
+
+  // 5) 36" SS Refrigerator under 84" Dropped Ceiling (z = 141..177 — FLUSH WITH STEP!)
+  addBox(rootGroup, 0, 0, zFridge, 27, 84, 1.0, MAT.marine, 'fridge');
+  addBox(rootGroup, 0, 0, zFridge + 35.0, 27, 84, 1.0, MAT.marine, 'fridge');
+  addBox(rootGroup, 1, 0.5, zFridge + 1.2, 28.5, 70, 33.6, MAT.steel, 'fridge');
+  addBox(rootGroup, 29.6, 26, zFridge + 17.9, 0.2, 44, 0.4, MAT.matteBlack, 'fridge');
+  addBox(rootGroup, 29.6, 25.5, zFridge + 1.2, 0.2, 0.5, 33.6, MAT.matteBlack, 'fridge');
+  [zFridge + 16.0, zFridge + 20.2].forEach(hz => {
+    const fh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 22, 12), MAT.steel);
+    fh.position.set(31.2, 48, hz); registerMesh(fh, 'fridge'); rootGroup.add(fh);
+  });
+  const fzh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 24, 12), MAT.steel);
+  fzh.rotation.x = Math.PI / 2; fzh.position.set(31.2, 21, zFridge + 18.1); registerMesh(fzh, 'fridge'); rootGroup.add(fzh);
+  addBox(rootGroup, 0, 71.5, zFridge + 1, 26, 12.5, 34, MAT.marine, 'fridge');
+  addShakerDoor(rootGroup, 26.4, 71.5, zFridge + 1, 34, 12.0, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'fridge');
+  addLabel('36" Fridge (84" Ceiling)', 32, 68, zFridge + 18);
+
+  // ==========================================================================
+  // EAST U-SHAPED PENINSULAS & SINK WALL (BREAKFAST BAR + CHROME APRON SINK!)
+  // ==========================================================================
+  // 1) NORTH PENINSULA (67" long x 39.5" deep w/ 14" SEATING OVERHANG — NO SKIRTING ON SEATING SIDE!)
+  // Base cabinets recessed on kitchen side (z = 1.5..25.5) leaving open knee space from z = -14..1.5!
+  addBox(rootGroup, 72.625, 0, 2.5, 65.5, 4, 21.0, MAT.toekick, 'peninsulaN');
+  addLEDStrip(rootGroup, 73.5, 3.6, 23.6, 63, 0.4, 0.5);
+  addBox(rootGroup, 72.625, 4, 1.5, 65.5, 30.5, 22.5, MAT.marine, 'peninsulaN');
+  // Clean recessed knee-wall back panel (no protruding skirting or pony wall!)
+  addBox(rootGroup, 72.625, 0, 1.5, 65.5, 4, 1.0, MAT.marine, 'peninsulaN');
+  // Kitchen-side doors facing South (+Z)
+  addShakerDoor(rootGroup, 73, 4, 24.4, 18, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
+  addShakerDoor(rootGroup, 91, 4, 24.4, 23, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
+  // Dekton Bering Breakfast Bar Top (extends North to z = -14 for generous 14"+ knee overhang!)
+  addBox(rootGroup, 71.125, 34.5, -14.0, 67, 1.5, 39.5, MAT.dekton, 'bar');
+  // Full-depth Dekton Bering Waterfall Slab on West end (cleanly framing seating overhang!)
+  addBox(rootGroup, 71.125, 0, -14.0, 1.5, 34.5, 39.5, MAT.dekton, 'bar');
+  // 3 Modern Counter-Height Bar Stools tucked cleanly along the North (-Z) seating side!
+  addBarStool(rootGroup, 85, -15.5, 'bar');
+  addBarStool(rootGroup, 105, -15.5, 'bar');
+  addBarStool(rootGroup, 125, -15.5, 'bar');
+  addLabel('Breakfast Bar Seating (3 Stools • Open Knee Space)', 105, 41, -12, 'accent');
+
+  // 2) EAST SINK WALL BASE RUN (z = 25.5..151.375)
+  const zPenS = 151.375;
+  const eastRunLen = zPenS - 25.5;
+  addBox(rootGroup, 116.5, 0, 25.5, 21.6, 4, eastRunLen, MAT.toekick, 'sink');
+  addLEDStrip(rootGroup, 116.0, 3.6, 26, 0.5, 0.4, eastRunLen - 1);
+  // Base cabinet boxes split around the 36" lowered Apron-Front Sink Base (z = 52.5..88.5)!
+  addBox(rootGroup, 114.125, 4, 25.5, 24, 30.5, 27.0, MAT.marine, 'trash');
+  addBox(rootGroup, 114.125, 4, 52.5, 24, 22.8, 36.0, MAT.marine, 'sink');
+  addBox(rootGroup, 114.125, 4, 88.5, 24, 30.5, eastRunLen - 63.0, MAT.marine, 'prepBar');
+
+  addShakerDoor(rootGroup, 113.7, 4, 25.5, 9, 30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'trash');
+  addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
+  // LOWERED Sink Base Doors (y = 4..26.3 — cleanly below the visible Chrome Apron Front, opening from center!)
+  addShakerDoor(rootGroup, 113.7, 4, 52.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'sink');
+  addShakerDoor(rootGroup, 113.7, 4, 70.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'sink');
+  // 24" SS Dishwasher (z = 88.5..112.5)
+  addBox(rootGroup, 113.5, 4.2, 88.8, 1.2, 30.0, 23.4, MAT.steel, 'dishwasher');
+  const dwh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 17, 10), MAT.steel);
+  dwh.rotation.x = Math.PI / 2; dwh.position.set(112.3, 30.5, 100.5); registerMesh(dwh, 'dishwasher'); rootGroup.add(dwh);
+
+  // Dekton Bering Backsplash along East Wall (wraps around window sill cleanly!)
+  addBox(rootGroup, 137.3, 36.0, -14, 0.8, 18.2, 66, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 137.3, 36.0, 52,  0.8, 8.0,  36, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 137.3, 36.0, 88,  0.8, 18.2, currentPlan === 3 ? 33.4 : 89, MAT.backsplash, 'countertop');
+
+  // Dekton Bering Countertop WITH FLUSH CUTOUT FOR CHROME APRON-FRONT SINK (z = 52.7..88.3)
+  addBox(rootGroup, 112.625, 34.5, 25.5, 25.5, 1.5, 27.2, MAT.dekton, 'countertop');
+  addBox(rootGroup, 135.125, 34.5, 52.7, 3.0,  1.5, 35.6, MAT.dekton, 'countertop');
+
+  if (currentPlan === 3) {
+    addShakerDoor(rootGroup, 113.7, 4, 112.5, 9, 30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
+    addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 33.075, MAT.dekton, 'countertop');
+    const zET = 121.375;
+    addBox(rootGroup, 114.125, 0, zET, 24, 4, 30, MAT.toekick, 'tower');
+    addBox(rootGroup, 112.125, 4, zET, 26, 80, 30, MAT.marine, 'tower');
+    addShakerDoor(rootGroup, 111.7, 4, zET, 30, 16, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
+    addShakerDoor(rootGroup, 111.7, 20, zET, 30, 16, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
+    addSpeedOven(rootGroup, 112.125, 37, zET + 0.5, 29, 19.5, 24.4, '-X', 'microwave');
+    addShakerDoor(rootGroup, 111.7, 58, zET, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'tower');
+    addShakerDoor(rootGroup, 111.7, 58, zET + 15, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
+  } else {
+    addShakerDoor(rootGroup, 113.7, 4, 112.5, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'prepBar');
+    addShakerDoor(rootGroup, 113.7, 4, 131.9, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
+    addShakerDoor(rootGroup, 113.7, 28, 112.5, 38.8, 6.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'prepBar');
+    addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 63.075, MAT.dekton, 'countertop');
+  }
+
+  // Flush Chrome Apron-Front Sink (visible chrome tub from y=26.8..36, flush rim w/ Dekton Bering!)
+  addChromeApronSink(rootGroup, 113.7, 36.0, 52.7, 'sink');
+
+  // East Wall Upper Cabinets (with under-cabinet LED strips!)
+  addWallCabinet(rootGroup, 125.125, 54, 18, 34, 39.5, 13, '-X', 96, 'eastUpper');
+  addWallCabinet(rootGroup, 125.125, 54, 90, 31, 39.5, 13, '-X', 96, 'eastUpper');
+  if (currentPlan !== 3) {
+    addWallCabinet(rootGroup, 125.125, 54, 121, 20, 39.5, 13, '-X', 96, 'eastUpper');
+    addWallCabinet(rootGroup, 125.125, 54, 141, 36, 27.5, 13, '-X', 84, 'eastUpper');
+  } else {
+    addWallCabinet(rootGroup, 125.125, 54, 151.375, 25.5, 27.5, 13, '-X', 84, 'eastUpper');
+  }
+
+  // 3) SOUTH PENINSULA (Flush with UP Step at z = 177!)
+  addBox(rootGroup, 73.25, 0, zPenS + 1, 64.875, 4, 23, MAT.toekick, 'peninsulaS');
+  addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 0.6, 63, 0.4, 0.5);
+  addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 24.4, 63, 0.4, 0.5);
+  addBox(rootGroup, 71.75, 4, zPenS, 66.375, 30.5, 25.0, MAT.marine, 'peninsulaS');
+  addShakerDoor(rootGroup, 72, 4, zPenS + 25.4, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
+  addShakerDoor(rootGroup, 105, 4, zPenS + 25.4, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
+  // Interior double doors opening outward from center (-Z flip: p1=left, p2=right!)
+  addShakerDoor(rootGroup, 72, 4, zPenS - 0.4, 21, 30.5, '-Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaS');
+  addShakerDoor(rootGroup, 93, 4, zPenS - 0.4, 21, 30.5, '-Z', MAT.marine, MAT.marinePanel, 'vert-right', 'peninsulaS');
+  addBox(rootGroup, 71.0, 34.5, zPenS - 0.5, 67.125, 1.5, 26.125, MAT.dekton, 'countertop');
+
+  // ==========================================================================
+  // COUNTERTOP APPLIANCES & GREENS (Rotimatic next to Instant Pot on South Peninsula!)
+  // ==========================================================================
+  // 1) Instant Pot on open South Peninsula
+  addInstantPot(rootGroup, 86, 36.0, zPenS + 13, 'instantpot');
+
+  // 2) 4D Animated Rotimatic RIGHT NEXT TO INSTANT POT on South Peninsula, tucked under the East upper cabinet!
+  addRotimatic4D(rootGroup, 130.5, 36.0, zPenS + 23.0, Math.PI, 'rotimatic');
+
+  // 3) Lush Kitchen Greenery
+  addPottedPlant(rootGroup, 138.8, 45.4, 59, 0.72);
+  addPottedPlant(rootGroup, 138.8, 45.4, 81, 0.65);
+  addPottedPlant(rootGroup, 131, 36.0, 8, 1.05);
+  addPottedPlant(rootGroup, 75, 36.0, zPenS + 14, 0.85);
+
+  updateLEDVisibility();
+  rebuildLabelDOM();
+}
+
+function updateLEDVisibility() {
+  ledStripMeshes.forEach(m => m.visible = ledsOn);
+  stripPointLights.forEach((l, i) => {
+    const mult = eveningMode ? 1.8 : 1.0;
+    l.intensity = ledsOn ? (i < 4 ? 320 : 210) * mult : 0;
+  });
+}
+
+function rebuildLabelDOM() {
+  // Floating labels removed per user request — replaced by 3D Raycaster Click-to-Inspect!
+  labelsLayer.innerHTML = '';
+}
+
+// ============================================================================
+// 5. CAMERA PRESETS, CLICK-TO-INSPECT CATALOG & SIDEBAR DATA
+// ============================================================================
+const CAM_PRESETS = {
+  overview:  { pos: [64, 60, 255],  target: [68, 42, 86] },
+  inside:    { pos: [66, 56, 168],  target: [68, 58, 52] },
+  cooktop:   { pos: [102, 54, 78],  target: [14, 36, 74] },
+  rotimatic: { pos: [98, 56, 108],  target: [110, 42, 162] }, // South Peninsula: 4D Rotimatic + Instant Pot!
+  bar:       { pos: [88, 54, -74],  target: [104, 30, -4] },
+  sink:      { pos: [66, 48, 72],   target: [122, 36, 70] },
+  microwave: { pos: [104, 56, 128], target: [16, 48, 126] },
+  puja:      { pos: [20, 44, -48],  target: [12, 34, 14] },
+  top:       { pos: [69, 285, 92],  target: [69, 20, 91] },
+};
+
+function getInspectInfo(id) {
+  const towerW = currentPlan === 1 ? 24 : (currentPlan === 2 ? 30 : 30);
+  const flankW = currentPlan === 1 ? 29.5 : (currentPlan === 2 ? 26.5 : 41.5);
+  const catalog = {
+    impulse: {
+      badge: 'Battery Induction Cooktop',
+      title: '30" Impulse Labs Induction Cooktop',
+      dims: '30" W × 21.5" D • 6.5" Battery Below Counter • 120V/15A or 240V',
+      desc: 'Integrated 3 kWh LFP battery delivers up to 10 kW per burner with precise temperature control and works during power outages.',
+      brands: 'Impulse Labs 30" Induction Cooktop ($6,999)'
+    },
+    below: {
+      badge: 'Under-Cooktop Base Cabinet',
+      title: '30" Deep 2-Drawer Pots & Pans Cabinet',
+      dims: '30" W × 24" D × 34.5" H (7.5" false top front + two 11.5" deep drawers)',
+      desc: 'Optimal open airflow for the 6.5" Impulse battery with zero heat divider required. Stores heavy cookware & lids right under the stove.',
+      brands: 'Crystal Cabinets Current (Frameless) — Dalton Matte Marine Paint, 5/8" dovetailed soft-close drawers'
+    },
+    flankBase: {
+      badge: 'Cooktop Flanking Base Cabinet',
+      title: `${flankW}" Wide Double-Door Base Cabinet`,
+      dims: `${flankW}" W × 24" D × 34.5" H (Top drawer + double doors opening from center)`,
+      desc: 'Center-opening double doors (pulls meet in the middle) swing outward for unobstructed access to the entire cabinet width.',
+      brands: 'Crystal Cabinets Dalton (Bevelled Shaker, Matte Marine 15° sheen) + brushed brass pulls'
+    },
+    flankUpper: {
+      badge: 'Cooktop Flanking Wall Cabinet',
+      title: `${(flankW - 3)}" Wide Tall Upper Wall Cabinet`,
+      dims: `${(flankW - 3)}" W × 13" D × 39.5" H (to 96" ceiling w/ flat top trim + LED strip)`,
+      desc: 'Trimmed 3" neatly around the 36" pro overhang hood. Warm under-cabinet LED strip washes the Dekton Bering backsplash below.',
+      brands: 'Crystal Cabinets Dalton Matte Marine + recessed bottom LED light strip'
+    },
+    hood: {
+      badge: 'Ventilation Range Hood',
+      title: '36" Stainless Steel Chimney Hood',
+      dims: '36" W × 21" D × 30" H (66" bottom to 96" ceiling) • +3" Pro Overhang',
+      desc: '6" wider than the 30" cooktop (+3" capture overhang on each side) for superior smoke, steam, and tadka capture.',
+      brands: 'Zephyr Gust / Siena Pro 36" (650+ CFM), Vent-A-Hood PRH18, or Kobe CHX9136SQB (baffle filters)'
+    },
+    microwave: {
+      badge: 'Combined Speed Oven (MW + Air Fry)',
+      title: `${towerW}" Built-In Combined Speed Oven`,
+      dims: `${towerW}" W × 23" D × ~18"–19.5" Cutout H • Mounted at Ergonomic Chest Height (37"–56.5")`,
+      desc: 'Replaces microwave, air fryer, and occasional conventional oven in one sleek chest-height unit—no bending and no pull-out drawer.',
+      brands: towerW === 24
+        ? 'KitchenAid 24" KMBS724SPS (dedicated Air Fry + MW + Conv), Bosch 24" HMC54151UC, or Miele 24" H 7240 BM'
+        : 'Fulgor Milano F6PSPD30S1, GE Profile/Café 30" Advantium (PSB9120 / CSB912), or Bosch 800 HMC80152UC'
+    },
+    tower: {
+      badge: 'Tall Appliance Tower',
+      title: `${towerW}" Tall Appliance & Pantry Tower`,
+      dims: `${towerW}" W × 26" D × ${currentPlan === 3 ? '84"' : '96"'} H (2 deep drawers below + pantry above)`,
+      desc: currentPlan === 3
+        ? 'Tucked under the 84" dropped ceiling directly across from the fridge — pivot 180° from fridge to microwave with South Peninsula right beside it.'
+        : 'Positioned flush beside the 36" refrigerator inside your exact 149" West kitchen wall.',
+      brands: 'Crystal Cabinets Current Tall Oven/Pantry Cabinet — Dalton Matte Marine'
+    },
+    fridge: {
+      badge: 'Refrigeration',
+      title: '36" Counter-Depth French-Door Refrigerator',
+      dims: '36" W × 29"–30" D × 70" H • 12" Tip-Up Cabinet Above (fits 84" dropped ceiling)',
+      desc: 'Ends flush at the 177" kitchen step-up line under the 84" 2nd-floor ceiling drop.',
+      brands: 'Bosch 800 Series B36CL80SNS (dual compressor), Fisher & Paykel RF201ADUSX5, or LG Counter-Depth MAX'
+    },
+    sink: {
+      badge: 'Apron-Front Farmhouse Sink',
+      title: '36" Chrome Apron-Front Sink & Lowered Base',
+      dims: '36" W × 22.5" D × 9.2" Deep Tub • Flush w/ Counter • Lowered 22.3" Doors Below',
+      desc: 'Polished chrome/stainless front apron is proudly visible below the flush Dekton Bering counter, with lowered double doors underneath.',
+      brands: 'Kohler Vault 36" Apron-Front (K-3943), Ruvati 36" Workstation Apron (RVH9300), or Kraus Kore 36" + Brizo/Delta Chrome Pull-Down Faucet'
+    },
+    dishwasher: {
+      badge: 'Dishwasher',
+      title: '24" Stainless Steel Dishwasher',
+      dims: '24" W × 24" D × 34" H (immediately South of 36" Sink)',
+      desc: 'Ultra-quiet stainless dishwasher positioned right beside the chrome apron-front sink for easy rinsing and loading.',
+      brands: 'Bosch 800 Series SHP78CM5N (CrystalDry, 42 dBA) or Miele G 7166 SCVi'
+    },
+    trash: {
+      badge: 'Pull-Out Storage',
+      title: '18" Trash Pull-Out + 9" Cutting Board Cabinet',
+      dims: '18" W Trash Pull-Out + 9" W Full-Height Tray/Cutting Board Base (24" D)',
+      desc: 'Conveniently placed immediately North of the sink for fast prep cleanup.',
+      brands: 'Crystal Cabinets (Rev-A-Shelf dual-bin soft-close trash pull-out)'
+    },
+    prepBar: {
+      badge: 'Extended East Prep Cabinet',
+      title: currentPlan === 3 ? '9" Spice / Tray Pull-Out' : '39" Extended Prep & Storage Cabinet',
+      dims: currentPlan === 3 ? '9" W × 24" D × 34.5" H' : '39" W × 24" D × 34.5" H (Double doors opening from center)',
+      desc: 'Reclaimed by pushing the South Peninsula flush to the step-up line.',
+      brands: 'Crystal Cabinets Dalton Matte Marine + Dekton Bering slab'
+    },
+    eastUpper: {
+      badge: 'East Wall Upper Cabinets',
+      title: 'Upper Wall Cabinets (39.5" H / 27.5" H Drop)',
+      dims: '13" D × 39.5" H (main ceiling) stepping to 27.5" H (under 84" 2nd-floor ceiling)',
+      desc: 'Equipped with recessed bottom panels and warm under-cabinet LED strips.',
+      brands: 'Crystal Cabinets Dalton Matte Marine'
+    },
+    bar: {
+      badge: 'Breakfast Bar Seating',
+      title: '67" Waterfall Breakfast Bar + 3 High Stools',
+      dims: '67" L × 39.5" D (14" Open Seating Overhang, 36" Counter H) • 25" Seat Height Stools',
+      desc: 'Pony wall and skirting removed on the North side for comfortable dining knee space, framed by a full-depth Dekton Bering waterfall edge.',
+      brands: 'Countertop: Cosentino Dekton Bering • Stools: West Elm Slope Leather, Article Sven/Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
+    },
+    peninsulaN: {
+      badge: 'North Peninsula Base',
+      title: '18" Oil Pull-Out + 49" Corner Le Mans Unit',
+      dims: '67" Total Base Run (Recessed 24" D under Breakfast Bar)',
+      desc: 'Houses the Encore oil metal pull-out rack and blind-corner Le Mans swing-out shelves.',
+      brands: 'Crystal Cabinets Encore + Kesseböhmer Le Mans II Corner Pull-Out'
+    },
+    peninsulaS: {
+      badge: 'South Peninsula Base',
+      title: '66-3/8" South Peninsula + Corner Le Mans',
+      dims: '66-3/8" L × 25-5/8" D × 36" H (Flush with Kitchen Step-Up)',
+      desc: 'Wainscot panelled exterior facing the step-down hallway, double doors + Le Mans storage inside, and ambient toekick LEDs.',
+      brands: 'Crystal Cabinets Dalton Matte Marine + Kesseböhmer Le Mans II'
+    },
+    rotimatic: {
+      badge: '4D Animated Smart Appliance',
+      title: 'Rotimatic / Rotimatic NEXT',
+      dims: '15.7" W × 15.7" D × 14.2" H (Classic) or 11" W × 18.3" D × 14.5" H (NEXT) • 120V',
+      desc: 'Positioned on the South Peninsula right beside the Instant Pot and tucked neatly under the East upper cabinet (vents out sides/rear, not upward!).',
+      brands: 'Zimplistic Rotimatic Plus or Rotimatic NEXT (White / Matte Slate)'
+    },
+    instantpot: {
+      badge: 'Countertop Pressure Cooker',
+      title: 'Instant Pot (6-Qt / 8-Qt)',
+      dims: '~13" Diameter × 12.8" H • Open Ceiling Above for Steam Safety',
+      desc: 'Placed on the open South Peninsula right next to the Rotimatic—steam vents freely without touching painted MDF upper cabinets.',
+      brands: 'Instant Pot Pro 6-Qt / 8-Qt or Instant Pot Duo Plus'
+    },
+    puja: {
+      badge: 'Puja Enclosure (Faces North)',
+      title: '24" Aged Cedar Rift-Cut White Oak Puja',
+      dims: '24" W × 24" D • 19" H Bench Drawer (4" toe) • Flush w/ Cabinets & Peninsula',
+      desc: 'Opens North (away from the kitchen), strictly flush within 24" cabinet depth with zero walkway jut-out, topped with 3/4" Dekton Bering.',
+      brands: 'Crystal Cabinets Encore — Danbury Door Style, Rift Cut White Oak, Aged Cedar Flat Sheen Stain'
+    },
+    countertop: {
+      badge: 'Countertop & Full-Height Backsplash',
+      title: 'Dekton Bering Sintered Stone',
+      dims: '1.5" Mitered Countertops • Full-Height Slab Backsplash • Waterfall Slab',
+      desc: 'Ultra-compact arctic white sintered stone with fine gray mineral grains and branching gray node veins. Heat-, scratch-, and turmeric-stain resistant!',
+      brands: 'Cosentino Dekton — Bering (Artik Nodes Collection, Polished)'
+    },
+    floor: {
+      badge: 'Kitchen Flooring',
+      title: 'Bedrosians Poetry Stone (Grey, Matte)',
+      dims: '12" × 24" (or 24" × 48") Large-Format Running-Bond Porcelain Tile',
+      desc: 'Italian matte limestone-look glazed porcelain in soft warm-cool stone grey (Shade Variation V2) with tone-matched matte grout.',
+      brands: 'Bedrosians Tile & Stone — Poetry Stone Grey Matte'
+    },
+  };
+  return catalog[id] || null;
+}
+
+function showInspector(id) {
+  const info = getInspectInfo(id);
+  const badge = document.getElementById('insp-badge');
+  const title = document.getElementById('insp-title');
+  const dims  = document.getElementById('insp-dims');
+  const desc  = document.getElementById('insp-desc');
+  const brBox = document.getElementById('insp-brands');
+  const brTxt = document.getElementById('insp-brands-text');
+  const close = document.getElementById('insp-close');
+
+  if (!info) {
+    badge.textContent = 'Click any cabinet or appliance';
+    title.textContent = PLANS[currentPlan].title;
+    dims.classList.add('hidden');
+    desc.textContent = PLANS[currentPlan].desc;
+    brBox.classList.add('hidden');
+    close.classList.add('hidden');
+    return;
+  }
+  badge.textContent = info.badge;
+  title.textContent = info.title;
+  dims.textContent  = info.dims;
+  dims.classList.remove('hidden');
+  desc.textContent  = info.desc;
+  brTxt.textContent = info.brands;
+  brBox.classList.remove('hidden');
+  close.classList.remove('hidden');
+}
+
+document.getElementById('insp-close').addEventListener('click', () => {
+  focusedZone = null;
+  showInspector(null);
+  renderSidebar();
+});
+
+// 3D RAYCASTER: Click ANY cabinet or appliance directly in the scene to inspect it!
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(rootGroup.children, true);
+  const hit = hits.find(h => h.object.userData && h.object.userData.inspectId);
+  renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  // Distinguish clean click from orbit drag (< 5px movement)
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(rootGroup.children, true);
+  const hit = hits.find(h => h.object.userData && h.object.userData.inspectId);
+  if (hit) {
+    const id = hit.object.userData.inspectId;
+    focusedZone = id;
+    showInspector(id);
+    renderSidebar();
+  }
+});
+
+let animCam = null;
+function flyTo(presetKey) {
+  let p = CAM_PRESETS[presetKey];
+  if (presetKey === 'microwave' && currentPlan === 3) {
+    p = { pos: [42, 56, 134], target: [120, 46, 136] };
+  }
+  if (!p) return;
+  animCam = {
+    startPos: camera.position.clone(),
+    endPos: new THREE.Vector3(...p.pos),
+    startTgt: controls.target.clone(),
+    endTgt: new THREE.Vector3(...p.target),
+    t: 0
+  };
+}
+
+// Smooth button Zoom In / Zoom Out (works on any device!)
+function zoomBy(factor) {
+  animCam = null;
+  const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
+  const newLen = Math.max(controls.minDistance, Math.min(controls.maxDistance, dir.length() * factor));
+  dir.setLength(newLen);
+  camera.position.copy(controls.target).add(dir);
+}
+
+const PLANS = {
+  1: {
+    title: 'Plan 1: 30" Impulse + 29.5" Flanks + 24" Combined Speed Oven Tower',
+    desc: 'Switching to the 30" Impulse cooktop gives you nearly 30 full inches (29.5") of Dekton Bering counter on BOTH sides of your range, deep 30" drawers below, plus a chest-height 24" Combined Speed Oven (MW + Air Fry + Bake) next to the fridge!',
+    zones: [
+      { id: 'impulse', cam: 'cooktop', tag: '30" • $6,999', name: '30" Impulse Labs + Deep Drawers', desc: '29.5" counters on BOTH sides! 2 deep 30" cookware drawers below the 6.5" battery (best airflow, no heat barrier).' },
+      { id: 'microwave', cam: 'microwave', tag: '24" Tower • Chest H', name: '24" Combined Speed Oven (MW+AirFry)', desc: 'Replaces microwave, air fryer & occasional oven in one ergonomic chest-height unit (e.g., KitchenAid KMBS724SPS).' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: '15.7"×15.7"×14.2" tucked cleanly below the North upper cabinet (no upward heat!), leaving the entire Breakfast Bar open for dining!' },
+      { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: '14" Dekton Bering seating overhang with open knee space (no skirting/pony wall) and 3 modern counter-height stools.' },
+      { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush with Dekton Bering counter; deep chrome tub visible on front with lowered Marine Blue cabinet doors underneath.' },
+      { id: 'instantpot', cam: 'overview', tag: '66-3/8" Peninsula', name: 'Instant Pot (South Peninsula)', desc: 'Open ceiling overhead protects matte MDF cabinets from steam.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing North, strictly within 24" depth with zero protrusion into the kitchen passage.' },
+    ]
+  },
+  2: {
+    title: 'Plan 2: 30" Impulse + 26.5" Flanks + 30" Combined Speed Oven Tower',
+    desc: 'Fits a full 30" Combined Speed Oven tower (e.g., Fulgor Milano, GE Profile/Café Advantium, Bosch 30") next to the fridge while STILL giving you 26.5" of Dekton Bering counter on BOTH sides of the 30" Impulse cooktop!',
+    zones: [
+      { id: 'microwave', cam: 'microwave', tag: '30" Tower • Chest H', name: '30" Combined Speed Oven (MW+AirFry)', desc: 'Larger 30" cavity for microwave, air frying, and occasional baking at ideal chest height.' },
+      { id: 'impulse', cam: 'cooktop', tag: '30" + 26.5" Flanks', name: '30" Impulse Labs + Deep Drawers', desc: 'Generous 26.5" prep counters on both sides + 2 deep pots/pans drawers below.' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Tucked below the North upper cabinet right next to the cooktop; keeps the Breakfast Bar open for eating!' },
+      { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: '14" Dekton Bering overhang, zero skirting, and 3 counter-height stools.' },
+      { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush chrome apron-front sink with lowered cabinet doors underneath + sunlit garden.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing North, flush with the North Peninsula.' },
+    ]
+  },
+  3: {
+    title: 'Plan 3: 30" Impulse + MEGA 41.5" Flanks + 30" Speed Oven Across Fridge',
+    desc: 'Puts the 30" Combined Speed Oven tower on the East wall directly across from the fridge (84" tall under the dropped ceiling), unlocking a MASSIVE 41.5" (~3.5 feet!) of Dekton Bering counter on BOTH sides of your 30" Impulse cooktop!',
+    zones: [
+      { id: 'impulse', cam: 'cooktop', tag: '41.5" EACH SIDE!', name: '30" Impulse + MEGA 41.5" Counters', desc: '41.5" + 30" + 41.5" + 36" Fridge = 149" exact! Enormous uninterrupted prep counters + deep drawers below.' },
+      { id: 'microwave', cam: 'microwave', tag: 'Across Fridge • 84"H', name: '30" Speed Oven Tower (East Wall)', desc: 'Pivot 180° from fridge to chest-height MW + Air Fry + Bake, with the South Peninsula right beside it as a landing zone!' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Sits cleanly below the huge 41.5" North upper cabinet with tons of prep room right next to it!' },
+      { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering dining overhang with 3 high stools & no skirting.' },
+      { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush chrome apron-front sink with lowered Marine Blue doors & sunlit garden window.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: '24" Aged Cedar oak Puja facing North, zero jut-out into walkway.' },
+    ]
+  }
+};
+
+function renderSidebar() {
+  const p = PLANS[currentPlan];
+  if (!focusedZone) showInspector(null);
+  const list = document.getElementById('zone-list');
+  list.innerHTML = '';
+  p.zones.forEach(z => {
+    const btn = document.createElement('button');
+    btn.className = `zone-card w-full text-left p-2.5 rounded-lg border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 transition cursor-pointer ${focusedZone === z.id ? 'active' : ''}`;
+    btn.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-100">${z.name}</span>
+        <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300 shrink-0">${z.tag}</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-1 leading-snug">${z.desc}</p>
+    `;
+    btn.addEventListener('click', () => {
+      focusedZone = (focusedZone === z.id) ? null : z.id;
+      showInspector(focusedZone);
+      if (focusedZone) flyTo(z.cam);
+      renderSidebar();
+    });
+    list.appendChild(btn);
+  });
+}
+
+// ============================================================================
+// 6. UI CONTROLS
+// ============================================================================
+[1, 2, 3].forEach(n => {
+  document.getElementById('opt-' + n).addEventListener('click', () => {
+    currentPlan = n;
+    focusedZone = null;
+    [1, 2, 3].forEach(k => document.getElementById('opt-' + k).classList.toggle('active', k === n));
+    buildKitchen();
+    showInspector(null);
+    renderSidebar();
+  });
+});
+
+document.getElementById('btn-xray').addEventListener('click', (e) => {
+  xrayMode = !xrayMode;
+  e.target.classList.toggle('active', xrayMode);
+  buildKitchen();
+  if (xrayMode) flyTo('cooktop');
+});
+
+document.getElementById('btn-leds').addEventListener('click', (e) => {
+  ledsOn = !ledsOn;
+  e.target.classList.toggle('active', ledsOn);
+  e.target.textContent = `LED Strips: ${ledsOn ? 'ON' : 'OFF'}`;
+  updateLEDVisibility();
+});
+
+document.getElementById('btn-light').addEventListener('click', (e) => {
+  eveningMode = !eveningMode;
+  e.target.classList.toggle('active', eveningMode);
+  e.target.textContent = eveningMode ? 'Daylight Mode' : 'Evening Mood';
+  scene.background = new THREE.Color(eveningMode ? 0x111722 : 0xdce6f0);
+  windowSun.intensity = eveningMode ? 0.15 : 2.2;
+  windowFill.intensity = eveningMode ? 120 : 3200;
+  hemiLight.intensity = eveningMode ? 0.22 : 0.65;
+  MAT.sunBeam.opacity = eveningMode ? 0.0 : 0.08;
+  ceilingLights.forEach(c => c.light.intensity = eveningMode ? c.base * 1.9 : c.base);
+  updateLEDVisibility();
+});
+
+document.getElementById('zoom-in').addEventListener('click', () => zoomBy(0.78));
+document.getElementById('zoom-out').addEventListener('click', () => zoomBy(1.28));
+document.getElementById('zoom-reset').addEventListener('click', () => flyTo('overview'));
+
+document.querySelectorAll('.cam-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    flyTo(btn.dataset.cam);
+  });
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+// ============================================================================
+// 7. ANIMATION LOOP (4D Rotimatic Puffing Roti + Steam + Smooth Camera)
+// ============================================================================
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const t = clock.getElapsedTime();
+
+  // Smooth camera transitions
+  if (animCam) {
+    animCam.t = Math.min(1, animCam.t + dt * 2.2);
+    const ease = 1 - Math.pow(1 - animCam.t, 3);
+    camera.position.lerpVectors(animCam.startPos, animCam.endPos, ease);
+    controls.target.lerpVectors(animCam.startTgt, animCam.endTgt, ease);
+    if (animCam.t >= 1) animCam = null;
+  }
+  controls.update();
+
+  // 4D Rotimatic Animation: Roti emerges from slot, puffs up warmly, lands on plate!
+  if (animRoti) {
+    const cycle = (t * 0.28) % 1.0; // ~3.5s cycle
+    if (cycle < 0.55) {
+      const p = cycle / 0.55;
+      const ease = 1 - Math.pow(1 - p, 2);
+      animRoti.mesh.position.z = animRoti.baseZ + (animRoti.trayZ - animRoti.baseZ) * ease;
+      animRoti.mesh.position.y = animRoti.baseY - (animRoti.baseY - animRoti.trayY) * Math.pow(p, 2.2);
+      // Warm puffing expansion!
+      const puff = 0.14 + 0.18 * Math.sin(p * Math.PI);
+      animRoti.mesh.scale.set(1.0, puff, 1.0);
+    } else if (cycle < 0.85) {
+      // Rests gently settling on warm plate
+      const p = (cycle - 0.55) / 0.30;
+      animRoti.mesh.position.set(15.7 / 2, animRoti.trayY, animRoti.trayZ);
+      animRoti.mesh.scale.set(1.0, 0.14 + 0.05 * (1 - p), 1.0);
+    } else {
+      // Next roti prepares inside chute
+      animRoti.mesh.position.set(15.7 / 2, animRoti.baseY, animRoti.baseZ);
+      animRoti.mesh.scale.set(0.8, 0.08, 0.8);
+    }
+  }
+  // Gentle rising steam wisps above fresh rotis
+  animSteam.forEach(s => {
+    const sc = ((t * 0.55 + s.phase) % 1.0);
+    s.mesh.position.y = 3.2 + sc * 5.2;
+    s.mesh.scale.setScalar(0.5 + sc * 1.1);
+    s.mesh.material.opacity = 0.22 * Math.sin(sc * Math.PI);
+  });
+
+  // Subtle focus pulse on clicked cabinet / appliance
+  highlightMeshes.forEach((meshes, zoneId) => {
+    const active = focusedZone === zoneId;
+    const glow = active ? (0.18 + 0.14 * Math.sin(t * 5)) : 0;
+    meshes.forEach(m => {
+      if (m.material && m.material.emissive && m.material !== MAT.battery && m.material !== MAT.diyaGold) {
+        if (active) {
+          if (!m.userData._origMat) {
+            m.userData._origMat = m.material;
+            m.material = m.material.clone();
+          }
+          m.material.emissive.setHex(0x0ea5e9);
+          m.material.emissiveIntensity = glow;
+        } else if (m.userData._origMat) {
+          m.material.dispose();
+          m.material = m.userData._origMat;
+          delete m.userData._origMat;
+        }
+      }
+    });
+  });
+
+  renderer.render(scene, camera);
+}
+
+buildKitchen();
+renderSidebar();
+animate();
+</script>
+</body>
+</html>
