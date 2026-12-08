@@ -91,7 +91,6 @@
         <button data-cam="rotimatic" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">4D Rotimatic</button>
         <button data-cam="bar" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Breakfast Bar</button>
         <button data-cam="sink" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Chrome Sink</button>
-        <button data-cam="cuttingBoard" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Cutting Board</button>
         <button data-cam="microwave" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Speed Oven</button>
         <button data-cam="puja" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">24" Puja</button>
         <button data-cam="top" class="cam-btn pill text-xs px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900/90 backdrop-blur shrink-0 cursor-pointer">Top-Down</button>
@@ -180,18 +179,6 @@
             <label title="Custom Wood Floor Color" class="w-6 h-6 rounded-md border border-dashed border-slate-400 flex items-center justify-center text-[10px] text-slate-300 cursor-pointer overflow-hidden relative">
               +<input id="wood-custom" type="color" value="#c9a982" class="opacity-0 absolute inset-0 cursor-pointer" />
             </label>
-          </div>
-        </div>
-        <!-- Wet Cutting Board Drying Cabinet Options (#2 Open Cubby vs #3 Ventilated Brass Mesh Door) -->
-        <div class="pt-1 border-t border-slate-800">
-          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            <span>Wet Cutting Board (9" E-B1)</span>
-            <span id="cb-mode-label" class="text-emerald-300 font-normal normal-case">#2 Open Cubby</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1">
-            <button data-cb="closed" class="cb-btn pill text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">Closed</button>
-            <button data-cb="open" class="cb-btn pill active text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">#2 Open Cubby</button>
-            <button data-cb="mesh" class="cb-btn pill text-[11px] px-1.5 py-1 rounded border border-slate-700 bg-slate-800/80 text-slate-300 cursor-pointer">#3 Brass Mesh</button>
           </div>
         </div>
       </div>
@@ -700,7 +687,7 @@ const MAT = {
     side: THREE.DoubleSide
   }),
 };
-let cuttingBoardMode = 'open'; // 'closed' | 'open' (#2 Open Drying Cubby) | 'mesh' (#3 Ventilated Brass Mesh Door)
+let cuttingBoardMode = 'closed'; // Normal solid matching Shaker door for tray / cutting board pull-out
 
 // ============================================================================
 // 3. GEOMETRY BUILDERS
@@ -1976,15 +1963,11 @@ function getInspectInfo(id) {
       brands: 'Sink: Kohler Vault K-3943 / Ruvati RVH9300 / Kraus Kore 36" • Base: ' + (isAdv ? 'Advanced SKU FSB36' : 'Crystal Custom Apron Sink Base')
     },
     cuttingBoard: {
-      badge: cuttingBoardMode === 'open' ? 'Option #2: Open Drying Cubby' : (cuttingBoardMode === 'mesh' ? 'Option #3: Ventilated Brass Mesh' : 'Standard Closed Tray Cabinet'),
-      title: (isAdv ? '6"' : '9"') + ' Wet Cutting Board & Tray Cabinet (E-B1)',
-      dims: (isAdv ? '6"' : '9"') + ' W × 24" D × 34.5" H • Aged Cedar Interior + Removable Stainless Drip Tray',
-      desc: cuttingBoardMode === 'open'
-        ? 'Doorless open-front drying cubby lined in Aged Cedar oak with chrome vertical wire dividers and a removable stainless steel drip tray. Maximum airflow so wet wood boards dry upright without warping.'
-        : (cuttingBoardMode === 'mesh'
-          ? 'Custom Dalton Shaker frame with a brushed-brass perforated mesh grille insert. Hides boards behind a matching cabinet door while letting moisture vent out cleanly over a waterproof stainless drip tray.'
-          : 'Standard solid closed door with vertical tray dividers (best for dry boards; pair with a workstation sink roll-up drying rack first).'),
-      brands: 'Crystal Cabinets Custom Open/Mesh Unit + Rev-A-Shelf Chrome Tray Dividers (596-12CR) + Custom Stainless Drip Liner'
+      badge: 'Tray / Cutting Board Pull-Out',
+      title: (isAdv ? '6" SKU B06' : '9" Custom') + ' Cutting Board & Tray Pull-Out (Normal Door)',
+      dims: (isAdv ? '6"' : '9"') + ' W × 24" D × 34.5" H • Full-Height Matching Shaker Door',
+      desc: 'Standard solid full-height Shaker door with vertical dividers for cutting boards & baking sheets. Pair with a workstation sink roll-up drying rack to dry wet boards before storing.',
+      brands: makerLabel
     },
     dishwasher: {
       badge: 'Dishwasher',
@@ -2283,7 +2266,7 @@ function getActivePlans() {
           { id: 'filler', cam: 'cooktop', tag: '90"/84" Exact Audit', name: 'Verified Advanced SKU Schedule', desc: '90" Main (0–21\'-8"): W2736, W3336, W2136, W271824. 84" Drop (3\' Fridge ext): W361224 + W3330×2 + 2" WF330 = 68.0"! All runs sum to 0.000"!' },
           { id: 'impulse', cam: 'cooktop', tag: 'B30 + 2DB30 + B30', name: '30" Impulse + Full B30 Flanks', desc: 'Full uninterrupted 32" Dekton counter on BOTH sides of cooktop + 2 deep pots/pans drawers.' },
           { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '100% Open East Prep Bar (38.875")', desc: '3DB36 (36") + 2.875" BF3 corner filler; shallow 12" W3330×2 + 2" WF330 above!' },
-          { id: 'cuttingBoard', cam: 'cuttingBoard', tag: 'SKU B06 (6")', name: 'Wet Cutting Board Bay (E-B1)', desc: '3" BF3 + 6" B06 (toggle #2 Open Cubby vs #3 Brass Mesh above) + TB18 trash + FSB36 sink.' },
+          { id: 'cuttingBoard', cam: 'sink', tag: 'SKU B06 (6")', name: 'Tray / Cutting Board Pull-Out', desc: '3" BF3 + 6" B06 (standard solid Shaker door w/ tray dividers) + TB18 trash + FSB36 sink.' },
           { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula (BBC45L + B21 + 0.375" scribe = 66.375") stays 100% bright & open!' },
         ]
       }
@@ -2300,7 +2283,7 @@ function getActivePlans() {
         { id: 'floatingOven', cam: 'microwave', tag: 'Side-Swing @ 53"H', name: 'Floating 24" Side-Swing Speed Oven', desc: '26"W × 22"D floating box (anchored to studs + 84" ceiling joists) w/ 12.5" tip-up above. Left-hinged door swings North toward DW; 17" open Dekton counter below!' },
         { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" Flanks`, name: `30" Impulse + ${w3.flankW}" Flanks`, desc: `${w3.flankW}" prep counter on BOTH sides + 2 deep drawers below + 36" hood above.` },
         { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Floating oven stops 16.4" before the South Peninsula—so the Rotimatic corner stays bright, open, and fully usable!' },
-        { id: 'cuttingBoard', cam: 'cuttingBoard', tag: '9" E-B1', name: 'Wet Cutting Board Drying Bay', desc: 'Toggle #2 Open Cubby vs #3 Brass Mesh Door in the sidebar above.' },
+        { id: 'cuttingBoard', cam: 'sink', tag: '9" E-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
         { id: 'sink', cam: 'sink', tag: '36" Apron', name: 'Chrome Apron-Front Sink', desc: 'Flush with Dekton Bering counter + lowered 22.3" center-opening doors.' },
         { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
       ]
@@ -2313,7 +2296,7 @@ function getActivePlans() {
         { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" EACH SIDE!`, name: `30" Impulse + Full ${w3.flankW}" Flanks`, desc: `Full uninterrupted ${w3.flankW}" Dekton Bering counter on BOTH sides of cooktop + 2 deep drawers below.` },
         { id: 'prepBar', cam: 'sink', tag: 'Full 38.875" Open', name: '100% Open East Prep Bar', desc: 'Zero towers or deep boxes on East Wall—shallow 13" uppers all the way down!' },
         { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Completely bright, unobstructed corner for your Rotimatic & Instant Pot!' },
-        { id: 'cuttingBoard', cam: 'cuttingBoard', tag: '9" E-B1', name: 'Wet Cutting Board Drying Bay', desc: 'Toggle #2 Open Cubby vs #3 Brass Mesh Door in the sidebar above.' },
+        { id: 'cuttingBoard', cam: 'sink', tag: '9" E-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
         { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
       ]
     },
