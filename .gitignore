@@ -1,3 +1,4 @@
 *.pdf
 *.csv
 verify_kitchen_plan.py
+generate_vendor_rfq_pdf.py

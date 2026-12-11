@@ -190,7 +190,7 @@
       <div id="zone-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       <div class="p-3 border-t border-slate-700/80 bg-slate-950/60 text-xs text-slate-400 space-y-1">
         <div class="font-semibold text-slate-200">Overall Kitchen Room Dimensions</div>
-        <div>• Footprint: <b>11'-6" W (138-1/8") × 14'-9" L (177")</b></div>
+        <div>• Footprint: <b>11'-6" W (138-1/8") × 13'-3" L (159" Aligned!)</b></div>
         <div id="west-run-summary">• South Kitchen Run: <b>163.5"</b> (Puja aligned w/ Sitting Bar!)</div>
         <div>• Ceiling: <b>90" (7'-6")</b> to 21'-8" → <b>84" (7'-0")</b> for 3' Fridge/Step ext.</div>
         <div>• Walkway: <b>45-5/8"</b> | West Bar: <b>67"×39.5"</b> | East: <b>66-3/8"</b></div>
@@ -1405,42 +1405,42 @@ function buildKitchen() {
   fillerMeshes = [];
 
   // --- CLEAN FLOOR DIVIDE AT z = -14.0" (DEAD FLUSH WITH PUJA END & PENINSULA COUNTER EDGE!) ---
-  // 1) Kitchen Bedrosians Poetry Stone Tile (z = -14.0" to 177.0" step = 191" exact!)
-  addBox(rootGroup, -36, -2, -14.0, 210, 2, 191.0, MAT.floor, 'floor');
+  // 1) Kitchen Bedrosians Poetry Stone Tile (z = -14.0" to 145.0" step = 159.0" exact on BOTH walls!)
+  addBox(rootGroup, -36, -2, -14.0, 210, 2, 159.0, MAT.floor, 'floor');
   // 2) West Hallway / Dining Area: Big Wide-Plank Hardwood Boards (z = -104" to -14.0"!)
   addBox(rootGroup, -36, -2, -104.0, 210, 2, 90.0, MAT.hallWood, 'hallWood');
   // 3) Crisp Flush Tile-to-Wood Transition Strip along exact z = -14.0" divide!
   addBox(rootGroup, -36, -0.02, -14.4, 210, 0.14, 0.8, MAT.transitionStrip, 'hallWood');
-  // 4) East Lower Hallway (1 step down = -7" past z = 177", matching Wide-Plank Hardwood!)
-  addBox(rootGroup, -36, -9, 177, 210, 2, 85, MAT.hallWood, 'hallWood');
-  addBox(rootGroup, 0, -7, 176.5, 143, 7, 1.5, MAT.toekick);
+  // 4) East Lower Hallway (1 step down = -7" right at z = 145.0", flush with Fridge & East Peninsula!)
+  addBox(rootGroup, -36, -9, 145.0, 210, 2, 95, MAT.hallWood, 'hallWood');
+  addBox(rootGroup, 0, -7, 144.5, 143, 7, 1.5, MAT.toekick);
 
-  // --- WALLS (90" Main Ceiling up to 21'-8" stair wall -> 84" Dropped Ceiling for 3' Fridge/Step ext!) ---
+  // --- WALLS (90" Main Ceiling up to z=109 -> 84" Dropped Ceiling for 36" Fridge/East Peninsula zone to z=145!) ---
   const westWallStartZ = Math.min(-18, pujaStartZ - 4);
   addBox(rootGroup, -5, 0, westWallStartZ, 5, 90, 145 - westWallStartZ, MAT.wall); // South Wall ends flush at z=145 UP<- step
-  // North Wall split around Window Opening (z = 52..88, y = 44..84) so real sunlight & garden show through!
-  addBox(rootGroup, 138.125, 0, -16, 5, 90, 68, MAT.wall);    // West of window
-  addBox(rootGroup, 138.125, 0, 88,  5, 90, 89, MAT.wall);    // East of window
-  addBox(rootGroup, 138.125, 0, 52,  5, 44, 36, MAT.wall);    // Below window
-  addBox(rootGroup, 138.125, 84, 52, 5,  6, 36, MAT.wall);    // Header above window to 90" ceiling
+  // North Wall split around Window Opening (z = 44.5..80.5, y = 44..84) centered over 36" FSB36 Apron Sink!
+  addBox(rootGroup, 138.125, 0, -16,  5, 90, 60.5, MAT.wall);   // West of window (-16..44.5)
+  addBox(rootGroup, 138.125, 0, 80.5, 5, 90, 64.5, MAT.wall);   // East of window (80.5..145.0)
+  addBox(rootGroup, 138.125, 0, 44.5, 5, 44, 36.0, MAT.wall);   // Below window
+  addBox(rootGroup, 138.125, 84, 44.5, 5, 6, 36.0, MAT.wall);   // Header above window to 90" ceiling
   // Crisp White Window Frame & Mullion + Glass
-  addBox(rootGroup, 137.8, 44, 52, 5.4, 1.4, 36, MAT.ceramicWhite); // Sill
-  addBox(rootGroup, 137.8, 82.6, 52, 5.4, 1.4, 36, MAT.ceramicWhite);
-  addBox(rootGroup, 137.8, 44, 52, 5.4, 40, 1.4, MAT.ceramicWhite);
-  addBox(rootGroup, 137.8, 44, 86.6, 5.4, 40, 1.4, MAT.ceramicWhite);
-  addBox(rootGroup, 139.8, 44, 69.5, 1.2, 40, 1.0, MAT.ceramicWhite); // Center mullion
+  addBox(rootGroup, 137.8, 44,   44.5, 5.4, 1.4, 36, MAT.ceramicWhite); // Sill
+  addBox(rootGroup, 137.8, 82.6, 44.5, 5.4, 1.4, 36, MAT.ceramicWhite);
+  addBox(rootGroup, 137.8, 44,   44.5, 5.4, 40, 1.4, MAT.ceramicWhite);
+  addBox(rootGroup, 137.8, 44,   79.1, 5.4, 40, 1.4, MAT.ceramicWhite);
+  addBox(rootGroup, 139.8, 44,   62.0, 1.2, 40, 1.0, MAT.ceramicWhite); // Center mullion
   const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(34, 37), MAT.windowGlass);
   winGlass.rotation.y = -Math.PI / 2;
-  winGlass.position.set(140.4, 64, 70);
+  winGlass.position.set(140.4, 64, 62.5);
   rootGroup.add(winGlass);
 
   // Exterior Sunlit Garden Backdrop + 3D Foliage outside the window!
   const gardenPlane = new THREE.Mesh(new THREE.PlaneGeometry(110, 90), MAT.gardenBack);
   gardenPlane.rotation.y = -Math.PI / 2;
-  gardenPlane.position.set(192, 62, 70);
+  gardenPlane.position.set(192, 62, 62.5);
   rootGroup.add(gardenPlane);
   // 3D lush sunlit outdoor bushes right outside window
-  [[158, 40, 56, 14], [164, 46, 72, 17], [159, 42, 86, 15], [172, 64, 64, 18], [174, 68, 82, 16]].forEach(([gx, gy, gz, r], i) => {
+  [[158, 40, 48, 14], [164, 46, 64, 17], [159, 42, 78, 15], [172, 64, 56, 18], [174, 68, 74, 16]].forEach(([gx, gy, gz, r], i) => {
     const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 === 0 ? MAT.leafMid : MAT.leafLight);
     bush.position.set(gx, gy, gz);
     rootGroup.add(bush);
@@ -1448,13 +1448,13 @@ function buildKitchen() {
   // Soft volumetric sunbeam streaming diagonally through the window onto the kitchen!
   const beamGeo = new THREE.PlaneGeometry(76, 36);
   const beam1 = new THREE.Mesh(beamGeo, MAT.sunBeam);
-  beam1.position.set(106, 48, 70);
+  beam1.position.set(106, 48, 62.5);
   beam1.rotation.set(0.18, 0.0, -0.45);
   rootGroup.add(beam1);
 
   // Open Breakfast Bar on West side of West Peninsula (NO 42" pony wall blocking seating!)
 
-  // --- FULL ROOF / CEILING (90" Main up to 21'-8" crawlspace wall -> 6" drop to 84" over 3' Fridge/Step ext!) ---
+  // --- FULL ROOF / CEILING (90" Main up to z=109 -> 6" drop to 84" over exact 36" Fridge/East Peninsula zone!) ---
   const ceilStartZ = Math.min(-18, pujaStartZ - 4);
   const dropZ = 109.0; // Exact 21'-8" stair/laundry wall line where ceiling drops 90" -> 84"!
   const mainCeilLen = dropZ - ceilStartZ;
@@ -1465,14 +1465,14 @@ function buildKitchen() {
 
   // Vertical 6" bulkhead face where ceiling drops from 90" -> 84" at z = 109
   addBox(rootGroup, -5, 84, dropZ - 0.5, 148.125, 6, 1.0, MAT.soffitSide);
-  const dropCeilLen = 177 - dropZ;
+  const dropCeilLen = 145.0 - dropZ; // Exact 36.0" raised-floor drop zone!
   const dropCeil = new THREE.Mesh(new THREE.PlaneGeometry(148.125, dropCeilLen), MAT.ceilingDown);
   dropCeil.rotation.x = Math.PI / 2;
   dropCeil.position.set(69.06, 84, dropZ + dropCeilLen / 2);
   rootGroup.add(dropCeil);
 
   // Recessed Ceiling Can Fixtures (89.8" in 90" main zone, 83.8" in 84" drop zone!)
-  [[46, 89.8, 52], [94, 89.8, 52], [46, 89.8, 96], [94, 89.8, 96], [54, 83.8, 152], [104, 83.8, 152]].forEach(([lx, ly, lz]) => {
+  [[46, 89.8, 46], [94, 89.8, 46], [46, 89.8, 88], [94, 89.8, 88], [54, 83.8, 127], [104, 83.8, 127]].forEach(([lx, ly, lz]) => {
     const trim = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.6, 24), MAT.ceramicWhite);
     trim.rotation.x = Math.PI / 2; trim.position.set(lx, ly, lz); rootGroup.add(trim);
     const bulb = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), MAT.emissiveWarm);
@@ -1662,170 +1662,109 @@ function buildKitchen() {
   addLabel('36" Fridge (84" Ceiling)', 32, 68, zFridge + 18);
 
   // ==========================================================================
-  // NORTH U-SHAPED PENINSULAS & SINK WALL (BREAKFAST BAR + CHROME APRON SINK!)
+  // NORTH U-SHAPED PENINSULAS & SINK WALL (159.0" ALIGNED FLUSH W/ FRIDGE AT STEP!)
   // ==========================================================================
-  // 1) WEST PENINSULA (67" long x 39.5" deep w/ 14" SEATING OVERHANG — NO SKIRTING ON SEATING SIDE!)
-  // Base cabinets recessed on kitchen side (z = 1.5..25.5) leaving open knee space from z = -14..1.5!
-  addBox(rootGroup, 72.625, 0, 2.5, 65.5, 4, 21.0, MAT.toekick, 'peninsulaN');
-  addLEDStrip(rootGroup, 73.5, 3.6, 23.6, 63, 0.4, 0.5);
-  addBox(rootGroup, 72.625, 4, 1.5, 65.5, 30.5, 22.5, MAT.marine, 'peninsulaN');
-  // Clean recessed knee-wall back panel (no protruding skirting or pony wall!)
-  addBox(rootGroup, 72.625, 0, 1.5, 65.5, 4, 1.0, MAT.marine, 'peninsulaN');
+  // 1) WEST PENINSULA (67" long x 37.5" deep: 12" open seating overhang z=-14..-2 + 24" cab z=-2..22 + 1.5" inner OH z=22..23.5)
+  addBox(rootGroup, 72.625, 0, -1.0, 65.5, 4, 21.0, MAT.toekick, 'peninsulaN');
+  addLEDStrip(rootGroup, 73.5, 3.6, 21.6, 63, 0.4, 0.5);
+  addBox(rootGroup, 72.625, 4, -2.0, 65.5, 30.5, 24.0, MAT.marine, 'peninsulaN');
+  addBox(rootGroup, 72.625, 0, -2.0, 65.5, 4, 1.0, MAT.marine, 'peninsulaN');
   // Kitchen-side doors facing East (+Z)
-  addShakerDoor(rootGroup, 73, 4, 24.4, 18, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
-  addShakerDoor(rootGroup, 91, 4, 24.4, 23, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
-  // Dekton Bering Breakfast Bar Top (extends West to z = -14 for generous 14"+ knee overhang!)
-  addBox(rootGroup, 71.125, 34.5, -14.0, 67, 1.5, 39.5, MAT.dekton, 'bar');
-  // Full-depth Dekton Bering Waterfall Slab on South end (cleanly framing seating overhang!)
-  addBox(rootGroup, 71.125, 0, -14.0, 1.5, 34.5, 39.5, MAT.dekton, 'bar');
+  addShakerDoor(rootGroup, 73, 4, 22.4, 18, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
+  addShakerDoor(rootGroup, 91, 4, 22.4, 23, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
+  // Dekton Bering Breakfast Bar Top (z = -14.0..23.5 = 37.5" exact!)
+  addBox(rootGroup, 71.125, 34.5, -14.0, 67, 1.5, 37.5, MAT.dekton, 'bar');
+  // Full-depth Dekton Bering Waterfall Slab on South end
+  addBox(rootGroup, 71.125, 0, -14.0, 1.5, 34.5, 37.5, MAT.dekton, 'bar');
   // 3 Modern Counter-Height Bar Stools tucked cleanly along the West (-Z) seating side!
   addBarStool(rootGroup, 85, -15.5, 'bar');
   addBarStool(rootGroup, 105, -15.5, 'bar');
   addBarStool(rootGroup, 125, -15.5, 'bar');
   addLabel('Breakfast Bar Seating (3 Stools • Open Knee Space)', 105, 41, -12, 'accent');
 
-  // 2) NORTH SINK WALL BASE RUN (z = 25.5..151.375)
-  const zPenS = 151.375;
-  const eastRunLen = zPenS - 25.5;
-  addBox(rootGroup, 116.5, 0, 25.5, 21.6, 4, eastRunLen, MAT.toekick, 'sink');
-  addLEDStrip(rootGroup, 116.0, 3.6, 26, 0.5, 0.4, eastRunLen - 1);
-  // Base cabinet boxes split around the 36" lowered Apron-Front Sink Base (z = 52.5..88.5)!
-  // 18" Trash Pull-Out box (z = 34.5..52.5); 9" (or 6" Adv) Cutting Board Drying Bay (N-B1) built separately!
-  addBox(rootGroup, 114.125, 4, 34.5, 24, 30.5, 18.0, MAT.marine, 'trash');
-  addBox(rootGroup, 114.125, 4, 52.5, 24, 22.8, 36.0, MAT.marine, 'sink');
-  addBox(rootGroup, 114.125, 4, 88.5, 24, 30.5, eastRunLen - 63.0, MAT.marine, 'prepBar');
+  // 2) NORTH SINK WALL BASE RUN (z = 23.5..119.5 = 96.0" clear U-span; East Peninsula z = 119.5..145.0 FLUSH W/ FRIDGE!)
+  // Exact 159.0" Run (-14.0..145.0): 12" OH + 25.5" W.Pen + 3" BF3 + 18" TB18 + 36" FSB36 + 24" DW + 12" B12 + 3" BF3 + 25.5" E.Pen = 159.0"!
+  const zPenS = 119.5; // East Peninsula starts at z=119.5 -> ends DEAD FLUSH at z=145.0 with Fridge & UP<- Step!
+  const eastRunLen = zPenS - 23.5; // 96.0" exact
+  addBox(rootGroup, 116.5, 0, 23.5, 21.6, 4, eastRunLen, MAT.toekick, 'sink');
+  addLEDStrip(rootGroup, 116.0, 3.6, 24.0, 0.5, 0.4, eastRunLen - 1);
+  // 18" Trash Pull-Out (z = 26.5..44.5), 36" Apron Sink (z = 44.5..80.5), 24" DW (z = 80.5..104.5), 12" B12 Tray/Board (z = 104.5..116.5)
+  addBox(rootGroup, 114.125, 4, 26.5, 24, 30.5, 18.0, MAT.marine, 'trash');
+  addBox(rootGroup, 114.125, 4, 44.5, 24, 22.8, 36.0, MAT.marine, 'sink');
+  addBox(rootGroup, 114.125, 4, 80.5, 24, 30.5, zPenS - 80.5, MAT.marine, 'prepBar');
 
   if (isAdv) {
-    // Advanced Cabinets: 3" Corner Filler (BF3) + 6" Cutting Board Bay + TB18 (18" Trash) = 27" exact!
-    addFiller(rootGroup, 113.7, 4, 25.5, 24.4, 30.5, 3.0, 'filler');
-    addCuttingBoardCabinet(rootGroup, 28.5, 6, cuttingBoardMode);
-    addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
+    addFiller(rootGroup, 113.7, 4, 23.5, 24.4, 30.5, 3.0, 'filler'); // 3" BF3 West blind-corner filler
+    addShakerDoor(rootGroup, 113.7, 4, 26.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash'); // TB18
   } else {
-    addCuttingBoardCabinet(rootGroup, 25.5, 9, cuttingBoardMode);
-    addShakerDoor(rootGroup, 113.7, 4, 34.5, 18, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash');
+    addShakerDoor(rootGroup, 113.7, 4, 23.5, 21, 30.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'trash'); // Custom 21" Trash
   }
   // LOWERED Sink Base Doors (y = 4..26.3 — FSB36 for Advanced / Custom Sink Base for Artistic)
-  addShakerDoor(rootGroup, 113.7, 4, 52.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'sink');
-  addShakerDoor(rootGroup, 113.7, 4, 70.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'sink');
-  // 24" SS Dishwasher (z = 88.5..112.5)
-  addBox(rootGroup, 113.5, 4.2, 88.8, 1.2, 30.0, 23.4, MAT.steel, 'dishwasher');
+  addShakerDoor(rootGroup, 113.7, 4, 44.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'sink');
+  addShakerDoor(rootGroup, 113.7, 4, 62.5, 18, 22.3, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'sink');
+  // 24" SS Dishwasher (z = 80.5..104.5)
+  addBox(rootGroup, 113.5, 4.2, 80.8, 1.2, 30.0, 23.4, MAT.steel, 'dishwasher');
   const dwh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 17, 10), MAT.steel);
-  dwh.rotation.x = Math.PI / 2; dwh.position.set(112.3, 30.5, 100.5); registerMesh(dwh, 'dishwasher'); rootGroup.add(dwh);
+  dwh.rotation.x = Math.PI / 2; dwh.position.set(112.3, 30.5, 92.5); registerMesh(dwh, 'dishwasher'); rootGroup.add(dwh);
 
-  // Dekton Bering Backsplash along North Wall (wraps around window sill cleanly!)
-  addBox(rootGroup, 137.3, 36.0, -14, 0.8, 18.2, 66, MAT.backsplash, 'countertop');
-  addBox(rootGroup, 137.3, 36.0, 52,  0.8, 8.0,  36, MAT.backsplash, 'countertop');
-  addBox(rootGroup, 137.3, 36.0, 88,  0.8, 18.2, currentPlan === 1 ? 33.4 : 89, MAT.backsplash, 'countertop');
+  // Dekton Bering Backsplash along North Wall (wraps cleanly around window z = 44.5..80.5 up to z = 145.0!)
+  addBox(rootGroup, 137.3, 36.0, -14,  0.8, 18.2, 58.5, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 137.3, 36.0, 44.5, 0.8,  8.0, 36.0, MAT.backsplash, 'countertop');
+  addBox(rootGroup, 137.3, 36.0, 80.5, 0.8, 18.2, 64.5, MAT.backsplash, 'countertop');
 
-  // Dekton Bering Countertop WITH FLUSH CUTOUT FOR CHROME APRON-FRONT SINK (z = 52.7..88.3)
-  addBox(rootGroup, 112.625, 34.5, 25.5, 25.5, 1.5, 27.2, MAT.dekton, 'countertop');
-  addBox(rootGroup, 135.125, 34.5, 52.7, 3.0,  1.5, 35.6, MAT.dekton, 'countertop');
+  // Dekton Bering Countertop WITH FLUSH CUTOUT FOR CHROME APRON-FRONT SINK (z = 44.7..80.3)
+  addBox(rootGroup, 112.625, 34.5, 23.5, 25.5, 1.5, 21.2, MAT.dekton, 'countertop');
+  addBox(rootGroup, 135.125, 34.5, 44.7, 3.0,  1.5, 35.6, MAT.dekton, 'countertop');
 
-  if (currentPlan === 1) {
-    // Plan 1: North Wall 30" x 84" H Chest-Height Speed Oven Tower under 84" Ceiling Drop!
-    // Advanced exact math (38.875"): B06 (6") + OC3084 (30") + BF3 (2.875" corner filler) = 38.875" EXACT!
-    // Artistic exact math (38.875"): 8.875" pull-out + 30" Custom Tower = 38.875" EXACT!
-    const pullW = isAdv ? 6.0 : 8.875;
-    const zET = 112.5 + pullW;
-    addShakerDoor(rootGroup, 113.7, 4, 112.5, pullW, 30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
-    addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 24.2 + pullW, MAT.dekton, 'countertop');
-    addBox(rootGroup, 114.125, 0, zET, 24, 4, 30, MAT.toekick, 'tower');
-    addBox(rootGroup, 112.125, 4, zET, 26, 80, 30, MAT.marine, 'tower');
-    addShakerDoor(rootGroup, 111.7, 4, zET, 30, 16, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
-    addShakerDoor(rootGroup, 111.7, 20, zET, 30, 16, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'tower');
-    addSpeedOven(rootGroup, 112.125, 37, zET + 0.5, 29, 19.5, 24.4, '-X', 'microwave');
-    addShakerDoor(rootGroup, 111.7, 58, zET, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'tower');
-    addShakerDoor(rootGroup, 111.7, 58, zET + 15, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
-    if (isAdv) addFiller(rootGroup, 113.7, 4, zET + 30, 24.4, 30.5, 2.875, 'filler'); // 6 + 30 + 2.875 = 38.875" EXACT!
-  } else if (currentPlan === 3) {
-    // Plan 3: Under-Counter 30" Speed Oven in North Prep Bar (38.875" EXACT!)
-    // Advanced: B06 (6") + BMOC30 (30") + BF3 (2.875") = 38.875" EXACT! Artistic: 8.875" + 30" = 38.875" EXACT!
-    const p3W = isAdv ? 6.0 : 8.875;
-    const zUC = 112.5 + p3W;
-    addShakerDoor(rootGroup, 113.7, 4, 112.5, p3W, 30.5, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
-    addShakerDoor(rootGroup, 113.7, 4, zUC, 30, 10.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'microwave');
-    addSpeedOven(rootGroup, 113.9, 14.8, zUC + 0.5, 29, 19.2, 23.0, '-X', 'microwave');
-    if (isAdv) addFiller(rootGroup, 113.7, 4, zUC + 30, 24.4, 30.5, 2.875, 'filler'); // 6 + 30 + 2.875 = 38.875" EXACT!
-    addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 63.075, MAT.dekton, 'countertop');
+  // East of Dishwasher (z = 104.5..119.5 = 15.0" exact before East Peninsula: 12" B12 Tray/Cutting Board + 3" BF3!)
+  if (isAdv) {
+    addCuttingBoardCabinet(rootGroup, 104.5, 12, cuttingBoardMode); // B12 solid full-height Shaker door w/ tray dividers
+    addFiller(rootGroup, 113.7, 4, 116.5, 24.4, 30.5, 3.0, 'filler'); // 3" BF3 East blind-corner filler
   } else {
-    // Plans 2, 4, 5: Full open 38.875" Extended North Prep Bar (Adv: 3DB36 [36"] + BF3 [2.875"] = 38.875" EXACT!)
-    if (isAdv) {
-      addThreeDrawerBase(rootGroup, 114.125, 112.5, 36, 24, '-X', 'prepBar');
-      addFiller(rootGroup, 113.7, 4, 148.5, 24.4, 30.5, 2.875, 'filler');
-    } else {
-      addShakerDoor(rootGroup, 113.7, 4, 112.5, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-right', 'prepBar');
-      addShakerDoor(rootGroup, 113.7, 4, 131.9, 19.4, 24, '-X', MAT.marine, MAT.marinePanel, 'vert-left', 'prepBar');
-      addShakerDoor(rootGroup, 113.7, 28, 112.5, 38.8, 6.5, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'prepBar');
-    }
-    addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 63.075, MAT.dekton, 'countertop');
+    addCuttingBoardCabinet(rootGroup, 104.5, 15, cuttingBoardMode); // 15" Custom tray/cutting board base
   }
+  addBox(rootGroup, 112.625, 34.5, 80.3, 25.5, 1.5, zPenS - 80.3, MAT.dekton, 'countertop');
 
   // Flush Chrome Apron-Front Sink (visible chrome tub from y=26.8..36, flush rim w/ Dekton Bering!)
-  addChromeApronSink(rootGroup, 113.7, 36.0, 52.7, 'sink');
+  addChromeApronSink(rootGroup, 113.7, 36.0, 44.7, 'sink');
 
-  // North Wall Upper Cabinets (84" Dropped Ceiling starts at z = 109 -> 68.00" exact run to z = 177!)
-  if (currentPlan === 4) {
-    // OPTION 4: 30" FLOATING SIDE-SWING UPPER SPEED OVEN ON NORTH WALL
-    // Adv exact math (68.00"): 30" W301224+OvenBox (109..139) + W1830 (18") + W1830 (18") + WF330 (2.0") = 68.00" EXACT!
-    // Artistic exact math (68.00"): 30" Floating Box (109..139) + 38" Custom Upper (139..177) = 68.00" EXACT!
-    const wFO = 30.0;
-    const zFO = 109.0, dFO = 22.0, xFO = 138.125 - dFO;
-    if (isAdv) {
-      addWallCabinet(rootGroup, 125.125, 54, 18, 33, 36, 13, '-X', 90, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 88, 21, 36, 13, '-X', 90, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 139, 18, 30, 13, '-X', 84, 'eastUpper'); // W1830
-      addWallCabinet(rootGroup, 125.125, 54, 157, 18, 30, 13, '-X', 84, 'eastUpper'); // W1830
-      addFiller(rootGroup, 125.125, 54, 175, 13.4, 30, 2.0, 'filler');                // 2.0" WF330 -> 68.00" EXACT!
+  // North Wall Upper Cabinets (90" Main: z = 23.5..109.0; 84" Drop: z = 109.0..145.0 = 36.0" EXACT!)
+  if (isAdv) {
+    addFiller(rootGroup, 125.125, 54, 23.5, 13.4, 36, 1.0, 'filler');                    // 1" WF336 West scribe
+    addWallCabinet(rootGroup, 125.125, 54, 24.5, 18, 36, 13, '-X', 90, 'eastUpper');     // W1836 (90" main ceiling!)
+    addWallCabinet(rootGroup, 125.125, 54, 82.0, 27, 36, 13, '-X', 90, 'eastUpper');     // W2736 (stops flush at z=109 drop!)
+    if (currentPlan === 4) {
+      // Option 4: 30" Floating Speed Oven in North 84" Drop Zone (109..139) + 6" fill (139..145)
+      const wFO = 30.0, zFO = 109.0, dFO = 22.0, xFO = 138.125 - dFO;
+      addBox(rootGroup, xFO, 53.0, zFO, dFO, 1.0, wFO, MAT.marine, 'floatingOven');
+      addBox(rootGroup, xFO, 54.0, zFO, dFO, 17.5, 1.5, MAT.marine, 'floatingOven');
+      addBox(rootGroup, xFO, 54.0, zFO + wFO - 1.5, dFO, 17.5, 1.5, MAT.marine, 'floatingOven');
+      addBox(rootGroup, xFO, 71.5, zFO, dFO, 12.5, wFO, MAT.marine, 'floatingOven');
+      addShakerDoor(rootGroup, xFO - 0.4, 71.8, zFO, wFO, 11.8, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'floatingOven');
+      addLEDStrip(rootGroup, xFO + 3.0, 52.8, zFO + 1.0, 0.6, 0.35, wFO - 2.0);
+      addSpeedOven(rootGroup, xFO + 0.3, 54.0, zFO + 1.5, wFO - 3.0, 17.2, dFO - 0.5, '-X', 'microwave', true);
+      addFiller(rootGroup, 125.125, 54, 139.0, 13.4, 30, 6.0, 'filler');
     } else {
-      addWallCabinet(rootGroup, 125.125, 54, 18, 34, 33.5, 13, '-X', 90, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 88, 21, 33.5, 13, '-X', 90, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 139, 38, 27.5, 13, '-X', 84, 'eastUpper');
-    }
-    addBox(rootGroup, xFO, 53.0, zFO, dFO, 1.0, wFO, MAT.marine, 'floatingOven');
-    addBox(rootGroup, xFO, 54.0, zFO, dFO, 17.5, 1.5, MAT.marine, 'floatingOven');
-    addBox(rootGroup, xFO, 54.0, zFO + wFO - 1.5, dFO, 17.5, 1.5, MAT.marine, 'floatingOven');
-    addBox(rootGroup, xFO, 71.5, zFO, dFO, 12.5, wFO, MAT.marine, 'floatingOven');
-    addShakerDoor(rootGroup, xFO - 0.4, 71.8, zFO, wFO, 11.8, '-X', MAT.marine, MAT.marinePanel, 'horiz', 'floatingOven');
-    addLEDStrip(rootGroup, xFO + 3.0, 52.8, zFO + 1.0, 0.6, 0.35, wFO - 2.0);
-    addSpeedOven(rootGroup, xFO + 0.3, 54.0, zFO + 1.5, wFO - 3.0, 17.2, dFO - 0.5, '-X', 'microwave', true);
-  } else if (isAdv) {
-    addWallCabinet(rootGroup, 125.125, 54, 18, 33, 36, 13, '-X', 90, 'eastUpper'); // W3336 (90" main ceiling!)
-    addWallCabinet(rootGroup, 125.125, 54, 88, 21, 36, 13, '-X', 90, 'eastUpper'); // W2136 (up to z=109 drop!)
-    if (currentPlan !== 1) {
-      // Plans 2, 3, 5 exact math (68.00"): W3330 (33") + W3330 (33") + WF330 (2.0") = 68.00" EXACT!
-      addWallCabinet(rootGroup, 125.125, 54, 109, 33, 30, 13, '-X', 84, 'eastUpper'); // W3330
-      addWallCabinet(rootGroup, 125.125, 54, 142, 33, 30, 13, '-X', 84, 'eastUpper'); // W3330
-      addFiller(rootGroup, 125.125, 54, 175, 13.4, 30, 2.0, 'filler');                // 2.0" WF330 -> 68.00" EXACT!
-    } else {
-      // Plan 1 exact math (68.00"): W0930 (9") + 0.5" WF330 + OC3084 (30") + W2730 (27") + 1.5" WF330 = 68.00" EXACT!
-      addWallCabinet(rootGroup, 125.125, 54, 109, 9, 30, 13, '-X', 84, 'eastUpper');    // W0930
-      addFiller(rootGroup, 125.125, 54, 118, 13.4, 30, 0.5, 'filler');                  // 0.5" WF330
-      addWallCabinet(rootGroup, 125.125, 54, 148.5, 27, 30, 13, '-X', 84, 'eastUpper'); // W2730
-      addFiller(rootGroup, 125.125, 54, 175.5, 13.4, 30, 1.5, 'filler');                // 1.5" WF330 -> 68.00" EXACT!
+      // Exact 36.0" 84" Drop Zone (z = 109.0..145.0): W3630 (36"x30"H, or 2x W1830) flush with Step & Fridge!
+      addWallCabinet(rootGroup, 125.125, 54, 109.0, 36, 30, 13, '-X', 84, 'eastUpper');  // W3630 (84" drop!)
     }
   } else {
-    addWallCabinet(rootGroup, 125.125, 54, 18, 34, 33.5, 13, '-X', 90, 'eastUpper');
-    addWallCabinet(rootGroup, 125.125, 54, 88, 21, 33.5, 13, '-X', 90, 'eastUpper');
-    if (currentPlan !== 1) {
-      addWallCabinet(rootGroup, 125.125, 54, 109, 34, 27.5, 13, '-X', 84, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 143, 34, 27.5, 13, '-X', 84, 'eastUpper');
-    } else {
-      addWallCabinet(rootGroup, 125.125, 54, 109, 12.375, 27.5, 13, '-X', 84, 'eastUpper');
-      addWallCabinet(rootGroup, 125.125, 54, 151.375, 25.625, 27.5, 13, '-X', 84, 'eastUpper');
-    }
+    addWallCabinet(rootGroup, 125.125, 54, 23.5, 20.0, 33.5, 13, '-X', 90, 'eastUpper');
+    addWallCabinet(rootGroup, 125.125, 54, 81.5, 27.5, 33.5, 13, '-X', 90, 'eastUpper');
+    addWallCabinet(rootGroup, 125.125, 54, 109.0, 36.0, 27.5, 13, '-X', 84, 'eastUpper'); // 36" under 84" drop!
   }
 
-  // 3) EAST PENINSULA (Flush with UP Step at z = 177!)
-  addBox(rootGroup, 73.25, 0, zPenS + 1, 64.875, 4, 23, MAT.toekick, 'peninsulaS');
+  // 3) EAST PENINSULA (z = 119.5..145.0 = 25.5" depth — DEAD FLUSH WITH FRIDGE & UP<- STEP AT z = 145.0!)
+  addBox(rootGroup, 73.25, 0, zPenS + 1.0, 64.875, 4, 23.0, MAT.toekick, 'peninsulaS');
   addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 0.6, 63, 0.4, 0.5);
   addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 24.4, 63, 0.4, 0.5);
-  addBox(rootGroup, 71.75, 4, zPenS, 66.375, 30.5, 25.0, MAT.marine, 'peninsulaS');
-  addShakerDoor(rootGroup, 72, 4, zPenS + 25.4, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
-  addShakerDoor(rootGroup, 105, 4, zPenS + 25.4, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
+  addBox(rootGroup, 71.75, 4, zPenS, 66.375, 30.5, 24.5, MAT.marine, 'peninsulaS');
+  addShakerDoor(rootGroup, 72, 4, zPenS + 24.9, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
+  addShakerDoor(rootGroup, 105, 4, zPenS + 24.9, 33, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'none', 'peninsulaS');
   // Interior double doors opening outward from center (-Z flip: p1=left, p2=right!)
   addShakerDoor(rootGroup, 72, 4, zPenS - 0.4, 21, 30.5, '-Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaS');
   addShakerDoor(rootGroup, 93, 4, zPenS - 0.4, 21, 30.5, '-Z', MAT.marine, MAT.marinePanel, 'vert-right', 'peninsulaS');
-  addBox(rootGroup, 71.0, 34.5, zPenS - 0.5, 67.125, 1.5, 26.125, MAT.dekton, 'countertop');
+  addBox(rootGroup, 71.0, 34.5, zPenS - 0.5, 67.125, 1.5, 26.0, MAT.dekton, 'countertop');
 
   // ==========================================================================
   // COUNTERTOP APPLIANCES & GREENS (Rotimatic next to Instant Pot on East Peninsula!)
@@ -1834,10 +1773,10 @@ function buildKitchen() {
   addInstantPot(rootGroup, 86, 36.0, zPenS + 13, 'instantpot');
 
   // 2) 4D Animated Rotimatic RIGHT NEXT TO INSTANT POT on East Peninsula, tucked under the North upper cabinet!
-  addRotimatic4D(rootGroup, 130.5, 36.0, zPenS + 23.0, Math.PI, 'rotimatic');
+  addRotimatic4D(rootGroup, 130.5, 36.0, zPenS + 22.5, Math.PI, 'rotimatic');
 
   // 3) Lush Kitchen Greenery
-  addPottedPlant(rootGroup, 138.8, 45.4, 59, 0.72);
+  addPottedPlant(rootGroup, 138.8, 45.4, 51, 0.72);
   addPottedPlant(rootGroup, 138.8, 45.4, 81, 0.65);
   addPottedPlant(rootGroup, 131, 36.0, 8, 1.05);
   addPottedPlant(rootGroup, 75, 36.0, zPenS + 14, 0.85);
@@ -1978,9 +1917,9 @@ function getInspectInfo(id) {
     },
     cuttingBoard: {
       badge: 'Tray / Cutting Board Pull-Out',
-      title: (isAdv ? '6" SKU B06' : '9" Custom') + ' Cutting Board & Tray Pull-Out (Normal Door)',
-      dims: (isAdv ? '6"' : '9"') + ' W × 24" D × 34.5" H • Full-Height Matching Shaker Door',
-      desc: 'Standard solid full-height Shaker door with vertical dividers for cutting boards & baking sheets. Pair with a workstation sink roll-up drying rack to dry wet boards before storing.',
+      title: (isAdv ? '12" SKU B12' : '15" Custom') + ' Cutting Board & Tray Pull-Out (Normal Door)',
+      dims: (isAdv ? '12"' : '15"') + ' W × 24" D × 34.5" H • Full-Height Matching Shaker Door (East of DW)',
+      desc: 'Standard solid full-height Shaker door with vertical dividers for cutting boards & baking sheets right next to the dishwasher. Pair with a workstation sink roll-up drying rack to dry wet boards before storing.',
       brands: makerLabel
     },
     dishwasher: {
@@ -1992,33 +1931,31 @@ function getInspectInfo(id) {
     },
     trash: {
       badge: 'Pull-Out Storage',
-      title: isAdv ? 'SKUs TB18 + B06 + 3" BF3 Corner Filler' : '18" Trash Pull-Out + 9" Cutting Board Cabinet',
-      dims: isAdv ? '18" Trash + 6" Pull-Out + 3" Corner Filler = 27" exact' : '18" W Trash Pull-Out + 9" W Cutting Board Base = 27" exact',
+      title: isAdv ? 'SKU TB18 + 3" BF3 Corner Filler' : '21" Custom Trash Pull-Out',
+      dims: isAdv ? '18" Dual-Bin Trash + 3" Corner Filler = 21" exact' : '21" W Dual-Bin Trash Pull-Out',
       desc: 'Positioned immediately West of the sink for fast prep cleanup.',
       brands: makerLabel
     },
     prepBar: {
-      badge: 'Extended North Prep Cabinet',
-      title: isAdv
-        ? (currentPlan === 3 ? 'SKU B09 (9" Pull-Out)' : 'SKU 3DB36 (36" 3-Drawer Base) + 2.875" BF3 Filler')
-        : (currentPlan === 3 ? '9" Custom Tray Pull-Out' : '39" Extended Custom Prep Cabinet'),
-      dims: currentPlan === 3 ? '9" W × 24" D × 34.5" H' : (isAdv ? '36" 3-Drawer Base + 2.875" BF3 Scribe Filler = 38.875"' : '39" W × 24" D × 34.5" H'),
-      desc: 'Reclaimed by pushing the East Peninsula flush to the kitchen step-up line.',
+      badge: 'East of Dishwasher Base',
+      title: isAdv ? 'SKU B12 (12" Tray/Board Base) + 3" BF3 Filler' : '15" Custom Tray / Cutting Board Base',
+      dims: isAdv ? '12" B12 + 3" BF3 Corner Filler = 15.0" exact before East Peninsula' : '15" W × 24" D × 34.5" H before East Peninsula',
+      desc: 'Aligned so the East Peninsula stops dead flush with the 36" Fridge at the 159.0" East step-down line.',
       brands: makerLabel
     },
     eastUpper: {
       badge: 'North Wall Upper Cabinets',
-      title: isAdv ? 'Standard SKUs W3336, W2136 & W3330' : 'Custom Wall Cabinets (33.5" H / 27.5" H Drop)',
-      dims: isAdv ? '36" H Uppers (90" main ceiling) stepping to 30" H (W3330 under 84" ceiling!)' : '13" D × 33.5" H stepping to 27.5" H under 84" dropped ceiling',
-      desc: 'Equipped with warm under-cabinet LED strips washing the Dekton Bering backsplash.',
+      title: isAdv ? 'Standard SKUs W1836, W2736 & W3630' : 'Custom Wall Cabinets (33.5" H / 27.5" H Drop)',
+      dims: isAdv ? '36" H Uppers (90" main ceiling) stepping to 30" H (W3630 in exact 36" East drop zone!)' : '13" D × 33.5" H stepping to 27.5" H across 36" East dropped ceiling',
+      desc: 'Equipped with warm under-cabinet LED strips washing the Dekton Bering backsplash; ends flush with Fridge & East Peninsula at 159.0".',
       brands: makerLabel
     },
     bar: {
       badge: 'Breakfast Bar Seating',
       title: '67" Waterfall Breakfast Bar + 3 High Stools',
-      dims: '67" L × 39.5" D (14" Open Seating Overhang, 36" Counter H) • 25" Seat Height Stools',
+      dims: '67" L × 37.5" D (12" Open Seating Overhang, 36" Counter H) • 25" Seat Height Stools',
       desc: 'Pony wall and skirting removed on the West side for comfortable dining knee space, framed by a full-depth Dekton Bering waterfall edge.',
-      brands: 'Countertop: Cosentino Dekton Bering • Stools: South Elm Slope Leather, Article Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
+      brands: 'Countertop: Cosentino Dekton Bering • Stools: West Elm Slope Leather, Article Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
     },
     peninsulaN: {
       badge: 'West Peninsula Base',
@@ -2273,15 +2210,15 @@ function getActivePlans() {
         ]
       },
       5: {
-        title: `Advanced Plan 5 (DEFAULT — 30" South Floating): B27/B33 Flanks + W301824 Oven by Fridge`,
-        desc: `South Base (131.5"): 1" BF3 + B27 + 2DB30 + B33 + 3" BF3 + 1.5" REPV + 36" Fridge. South Upper (90" Ceiling): 1" WF336 + W2436 + 36" Hood + 30" W301824/Oven + 3" WF336 = 94.0" exact!`,
+        title: `Advanced Plan 5 (DEFAULT — 30" South Floating): Aligned 159" South & North`,
+        desc: `South (159.0"): 24" Puja + 3.5" wall + 1" BF3 + B27 + 2DB30 + B33 + 3" BF3 + 1.5" REPV + 36" Fridge. North (159.0" FLUSH AT STEP): 12" OH + 25.5" W.Pen + 3" BF3 + TB18 + FSB36 + 24" DW + 12" B12 + 3" BF3 + 25.5" E.Pen!`,
         zones: [
-          { id: 'floatingOvenW', cam: 'microwave', tag: '30" W301824 + 3" WF3', name: '30" South Floating Speed Oven (30" SKU)', desc: '30"W × 22"D oven box (53"–71.5"H) + W301824 (18"H deep pantry to 90" ceiling!) + 3.0" WF336 hinge filler + 1.5" REPV = 34.5" exact! ZERO counter lost!' },
-          { id: 'filler', cam: 'cooktop', tag: '90"/84" Exact Audit', name: 'Verified 30" Oven SKU Schedule', desc: 'South Base: 1+27+30+33+3+1.5+36 = 131.5" (+27.5" Puja = 159.0"). South Upper: 1+24+36+30+3+1.5+36 = 131.5"! North: W3336, W2136, W3330×2 + 2" WF330!' },
+          { id: 'floatingOvenW', cam: 'microwave', tag: '30" W301824 + 3" WF3', name: '30" South Floating Speed Oven (30" SKU)', desc: '30"W × 22"D oven box (53"–71.5"H) + W301824 (18"H deep pantry to 90" ceiling!) + 3.0" WF342 hinge filler + 1.5" REPV = 34.5" exact! ZERO counter lost!' },
+          { id: 'filler', cam: 'cooktop', tag: '159" Aligned Audit', name: 'Verified 159.0" South & North SKU Schedule', desc: 'Both walls stop dead flush at 159.0" Step! South 84" Drop (36"): Fridge + W361224 (2 side-open doors). North 84" Drop (36"): W3630 + East Peninsula!' },
           { id: 'impulse', cam: 'cooktop', tag: 'B27 + 2DB30 + B33', name: '30" Impulse + 28"/36" Counters', desc: 'Full uninterrupted 28" West & 36" East Dekton counters + 2 deep pots/pans drawers + 36" hood.' },
-          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '100% Open North Prep Bar (38.875")', desc: '3DB36 (36") + 2.875" BF3 corner filler; shallow 12" W3330×2 + 2" WF330 above!' },
-          { id: 'cuttingBoard', cam: 'sink', tag: 'SKU B06 (6")', name: 'Tray / Cutting Board Pull-Out', desc: '3" BF3 + 6" B06 (standard solid Shaker door w/ tray dividers) + TB18 trash + FSB36 sink.' },
-          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'East Peninsula (BBC45L + B21 + 0.375" scribe = 66.375") stays 100% bright & open!' },
+          { id: 'cuttingBoard', cam: 'sink', tag: 'SKU B12 (12")', name: '12" Tray / Cutting Board Pull-Out (East of DW)', desc: '12" B12 (standard solid Shaker door w/ vertical tray dividers) + 3" BF3 corner filler right beside DW & Sink!' },
+          { id: 'eastUpper', cam: 'sink', tag: 'W1836 + W2736 + W3630', name: 'Aligned North Uppers (90" / 84")', desc: '1" WF336 + W1836 + 36" Window + W2736 (to 123" drop) + W3630 (36"×30"H matching 36" Fridge drop zone)!' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'Flush w/ Step!', name: '4D Rotimatic + Instant Pot', desc: 'East Peninsula (BBC45L + B21 + 0.375" scribe = 66.375") ends dead flush with Fridge at 159.0" Step!' },
         ]
       }
     };
