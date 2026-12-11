@@ -1607,8 +1607,8 @@ function buildKitchen() {
     addBox(rootGroup, 0, 54.0, zFO + northStile + ovenW, dFO, 17.5, hingeClear, MAT.marine, 'floatingOvenW'); // Fridge-side stile
     addBox(rootGroup, 0, 71.5, zFO, dFO, 16.5, wFO, MAT.marine, 'floatingOvenW');            // Deep 22" upper pantry box (W301824 to 90"!)
     addBox(rootGroup, 0, 88.0, zFO, dFO + 0.4, 2.0, wFO, MAT.marine, 'floatingOvenW');       // Top trim flush to 90" ceiling
-    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO, wFO / 2, 16.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'floatingOvenW');
-    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO + wFO / 2, wFO / 2, 16.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'floatingOvenW');
+    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO, wFO / 2, 16.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'floatingOvenW');
+    addShakerDoor(rootGroup, dFO + 0.4, 71.8, zFO + wFO / 2, wFO / 2, 16.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'floatingOvenW');
     addLEDStrip(rootGroup, dFO - 3.0, 52.8, zFO + 1.0, 0.6, 0.35, wFO - 2.0);
     // 30" Built-In Side-Swing Speed Oven (left-hinged on Fridge side -> swings clear of cooktop!)
     addSpeedOven(rootGroup, 0.5, 54.0, zFO + northStile, ovenW, 17.2, dFO - 0.5, '+X', 'microwave', true);
@@ -1655,8 +1655,10 @@ function buildKitchen() {
   });
   const fzh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 24, 12), MAT.steel);
   fzh.rotation.x = Math.PI / 2; fzh.position.set(31.2, 21, zFridge + 18.1); registerMesh(fzh, 'fridge'); rootGroup.add(fzh);
+  // 36" x 12" H Fridge Bridge (W361224): Side-opening center-meeting DOUBLE DOORS (easy to reach & close under 84" ceiling!)
   addBox(rootGroup, 0, 71.5, zFridge + 1, 26, 12.5, 34, MAT.marine, 'fridge');
-  addShakerDoor(rootGroup, 26.4, 71.5, zFridge + 1, 34, 12.0, '+X', MAT.marine, MAT.marinePanel, 'horiz', 'fridge');
+  addShakerDoor(rootGroup, 26.4, 71.5, zFridge + 1,      17.0, 12.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'fridge');
+  addShakerDoor(rootGroup, 26.4, 71.5, zFridge + 1 + 17, 17.0, 12.0, '+X', MAT.marine, MAT.marinePanel, 'vert-bottom-right', 'fridge');
   addLabel('36" Fridge (84" Ceiling)', 32, 68, zFridge + 18);
 
   // ==========================================================================
@@ -1962,9 +1964,9 @@ function getInspectInfo(id) {
     },
     fridge: {
       badge: 'Refrigeration',
-      title: isAdv ? '36" Fridge + SKU W361224 Bridge (Fits 84" Ceiling)' : '36" Counter-Depth Fridge + 12" Custom Tip-Up',
-      dims: '36" W × 29"–30" D × 70" H • 12" Bridge Cabinet Above (fits 84" 2nd-floor ceiling drop)',
-      desc: 'Note: Advanced’s original PDF spec’d W361824 (18" H), which won’t clear your 84" dropped ceiling—use W361224 (12" H × 24" D) instead!',
+      title: isAdv ? '36" Fridge + SKU W361224 Side-Open Double Doors (84" Ceiling)' : '36" Counter-Depth Fridge + 12" Side-Open Double-Door Bridge',
+      dims: '36" W × 29"–30" D × 70" H • 36"×12"H Side-Opening Double Doors Above (fits 84" ceiling drop)',
+      desc: 'Side-opening double doors (hinged left & right with bottom-center pulls) are far easier to reach and close under your 84" ceiling than a tip-up door—and W361224 comes standard this way!',
       brands: 'Bosch 800 Series B36CL80SNS, Fisher & Paykel RF201ADUSX5, or LG Counter-Depth MAX'
     },
     sink: {
