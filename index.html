@@ -63,11 +63,11 @@
       </div>
 
       <!-- Design Selector (Option 5 Default!) -->
-      <button id="opt-1" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">1: B30 + East OC3084</button>
-      <button id="opt-2" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">2: B18 + West OC2490</button>
+      <button id="opt-1" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">1: B30 + North OC3084</button>
+      <button id="opt-2" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">2: B18 + South OC2490</button>
       <button id="opt-3" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">3: B30 + Under-Counter</button>
-      <button id="opt-4" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">4: B30 + East Floating</button>
-      <button id="opt-5" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">5: B27/B33 + 30" W. Float</button>
+      <button id="opt-4" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">4: B30 + North Floating</button>
+      <button id="opt-5" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 shrink-0 cursor-pointer">5: B27/B33 + 30" S. Float</button>
       <button id="btn-fillers" class="pill text-xs px-2 py-1 rounded-md border border-amber-500/60 bg-amber-950/50 text-amber-200 shrink-0 cursor-pointer">Fillers</button>
       <button id="btn-xray" class="pill text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">Battery</button>
       <button id="btn-leds" class="pill active text-xs px-2 py-1 rounded-md border border-slate-700 bg-slate-800 shrink-0 cursor-pointer">LEDs: ON</button>
@@ -191,9 +191,9 @@
       <div class="p-3 border-t border-slate-700/80 bg-slate-950/60 text-xs text-slate-400 space-y-1">
         <div class="font-semibold text-slate-200">Overall Kitchen Room Dimensions</div>
         <div>• Footprint: <b>11'-6" W (138-1/8") × 14'-9" L (177")</b></div>
-        <div id="west-run-summary">• West Kitchen Run: <b>163.5"</b> (Puja aligned w/ Sitting Bar!)</div>
+        <div id="west-run-summary">• South Kitchen Run: <b>163.5"</b> (Puja aligned w/ Sitting Bar!)</div>
         <div>• Ceiling: <b>90" (7'-6")</b> to 21'-8" → <b>84" (7'-0")</b> for 3' Fridge/Step ext.</div>
-        <div>• Walkway: <b>45-5/8"</b> | North Bar: <b>67"×39.5"</b> | South: <b>66-3/8"</b></div>
+        <div>• Walkway: <b>45-5/8"</b> | West Bar: <b>67"×39.5"</b> | East: <b>66-3/8"</b></div>
       </div>
     </aside>
   </div>
@@ -246,7 +246,7 @@ controls.target.set(68, 42, 86);
 const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x9c9ea0, isMobile ? 0.95 : 0.65);
 scene.add(hemiLight);
 
-// Realistic Sun streaming through the East Kitchen Window (x = 138, z = 70)!
+// Realistic Sun streaming through the North Kitchen Window (x = 138, z = 70)!
 const windowSun = new THREE.DirectionalLight(0xfff4dd, isMobile ? 1.65 : 2.2);
 windowSun.position.set(270, 128, 74);
 windowSun.target.position.set(60, 20, 72);
@@ -897,8 +897,8 @@ function addSpeedOven(parent, x, y, z, width, height, depth, faceDir = '+X', zon
   g.add(face);
   if (sideSwing) {
     // Vertical brushed-steel handle on the opening side (LEFT-hinged door!):
-    // Facing -X (East wall): Left = North (-Z), Right = South (+Z) -> handle at z = width - 2.2
-    // Facing +X (West wall): Left = South (+Z, Fridge side!), Right = North (-Z, Cooktop side!) -> handle at z = 2.2!
+    // Facing -X (North wall): Left = West (-Z), Right = East (+Z) -> handle at z = width - 2.2
+    // Facing +X (South wall): Left = East (+Z, Fridge side!), Right = West (-Z, Cooktop side!) -> handle at z = 2.2!
     const handleZ = faceDir === '+X' ? 2.2 : (width - 2.2);
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, height * 0.72, 12), MAT.steel);
     handle.position.set(faceDir === '+X' ? depth + 1.5 : -1.5, height * 0.5, handleZ);
@@ -975,7 +975,7 @@ function addBarStool(parent, cx, cz, zone = 'bar') {
   // Sculpted warm cognac/oak contoured seat pad
   const seat = new THREE.Mesh(new THREE.BoxGeometry(15.5, 2.2, 14.5), MAT.stoolSeat);
   seat.position.set(0, seatH + 0.8, 0); registerMesh(seat, zone); g.add(seat);
-  // Sleek low curved backrest (facing North away from peninsula so sitter faces South into kitchen!)
+  // Sleek low curved backrest (facing West away from peninsula so sitter faces East into kitchen!)
   const back = new THREE.Mesh(new THREE.BoxGeometry(15.2, 7.2, 1.8), MAT.stoolSeat);
   back.position.set(0, seatH + 5.2, -6.5);
   back.rotation.x = -0.14;
@@ -1031,7 +1031,7 @@ function addInstantPot(parent, cx, y, cz, zone = 'instantpot') {
 
 // ============================================================================
 // REALISTIC 4D ANIMATED ROTIMATIC (15.7" W x 15.7" D x 14.8" H)
-// Placed on open 67" North Waterfall Peninsula facing South (+Z) into kitchen!
+// Placed on open 67" West Waterfall Peninsula facing East (+Z) into kitchen!
 // ============================================================================
 function addRotimatic4D(parent, x, y, z, rotY = 0, zone = 'rotimatic') {
   const g = new THREE.Group();
@@ -1103,7 +1103,7 @@ function addRotimatic4D(parent, x, y, z, rotY = 0, zone = 'rotimatic') {
 // 4. BUILD EXACT FLOOR PLAN (30" IMPULSE + 24" PUJA + FULL ROOF + BACKSPLASH)
 // ============================================================================
 let currentMaker = 'advanced'; // 'advanced' (Default!) | 'artistic'
-let currentPlan = 5;           // Option 5 (West Floating Side-Swing Oven next to Fridge — Default!)
+let currentPlan = 5;           // Option 5 (South Floating Side-Swing Oven next to Fridge — Default!)
 let pujaStartZ = -14.0; // Default: Flush on the EXACT same line as the Breakfast Bar seating overhang (z = -14")!
 let xrayMode = false;
 let highlightFillers = false;
@@ -1112,18 +1112,18 @@ let ledsOn = true;
 let eveningMode = false;
 let focusedZone = null;
 
-// Dynamic West-Wall Layout Solver (TRUE 159" West Wall per Architect Permit Plan: 42" North Bar + 117" U-span!)
+// Dynamic South-Wall Layout Solver (TRUE 159" South Wall per Architect Permit Plan: 42" West Bar + 117" U-span!)
 // Option 5 (30" Floating Speed Oven next to Fridge):
 //   Advanced (94.0" + 1.5" REPV): 1" BF3 + 27" B27 + 30" 2DB30 + 33" B33 + 3" BF3 | Upper: 1" WF336 + W2436 + 36" Hood + 30" W301824/Oven + 3" WF336!
 //   Artistic (95.5" zero filler): 28" Base + 30" Impulse + 37.5" Base | Upper: 25" Upper + 36" Hood + 34.5" Floating 30" Oven Box!
 function solveWestLayout(maker = currentMaker, plan = currentPlan, pStart = pujaStartZ) {
   const isAdv = maker === 'advanced';
   const cookW = 30;
-  const towerW = plan === 2 ? 30 : 0; // Plan 2: 30" West Tall Tower (OC3090)
+  const towerW = plan === 2 ? 30 : 0; // Plan 2: 30" South Tall Tower (OC3090)
   const repvW = isAdv ? 1.5 : 0;
   const pujaTotal = 27.5; // 24" Puja + 3.5" finished divider wall
   const zStart = pStart + pujaTotal; // +13.5"
-  const westEnd = 145.0; // Flush with UP<- step (exact 159" from z = -14" North Bar/Puja edge!)
+  const westEnd = 145.0; // Flush with UP<- step (exact 159" from z = -14" West Bar/Puja edge!)
   const westRun = westEnd - zStart; // 131.5" exact (95.5" between Puja & Fridge + 36" Fridge!)
   let flankN, flankS, fillerN, fillerS;
   if (plan === 5) {
@@ -1275,7 +1275,7 @@ function addLabel(text, x, y, z, style = '') {
   labelAnchors.push({ text, pos: new THREE.Vector3(x, y, z), style });
 }
 
-// Wet Cutting Board Drying Cabinet (E-B1: 9" Artistic / 6" Advanced)
+// Wet Cutting Board Drying Cabinet (N-B1: 9" Artistic / 6" Advanced)
 // Modes: 'closed' (standard door) | 'open' (#2 Open Drying Cubby) | 'mesh' (#3 Ventilated Brass Mesh Door)
 function addCuttingBoardCabinet(parent, zStart, width, mode) {
   const xFront = 114.125, yBot = 4, D = 24, H = 30.5;
@@ -1289,8 +1289,8 @@ function addCuttingBoardCabinet(parent, zStart, width, mode) {
   const t = 0.75;
   const inMat = MAT.pujaWood;
   // Outer Azul Marino shell walls + Aged Cedar inner skins
-  addBox(parent, xFront, yBot, zStart, D, H, t, MAT.marine, 'cuttingBoard');                     // North outer side
-  addBox(parent, xFront, yBot, zStart + width - t, D, H, t, MAT.marine, 'cuttingBoard');         // South outer side
+  addBox(parent, xFront, yBot, zStart, D, H, t, MAT.marine, 'cuttingBoard');                     // West outer side
+  addBox(parent, xFront, yBot, zStart + width - t, D, H, t, MAT.marine, 'cuttingBoard');         // East outer side
   addBox(parent, xFront, yBot, zStart + t, D, t, width - t * 2, inMat, 'cuttingBoard');          // Bottom floor
   addBox(parent, xFront, yBot + H - t, zStart + t, D, t, width - t * 2, inMat, 'cuttingBoard');  // Top ceiling
   addBox(parent, xFront + D - t, yBot + t, zStart + t, t, H - t * 2, width - t * 2, inMat, 'cuttingBoard'); // Back wall
@@ -1407,20 +1407,20 @@ function buildKitchen() {
   // --- CLEAN FLOOR DIVIDE AT z = -14.0" (DEAD FLUSH WITH PUJA END & PENINSULA COUNTER EDGE!) ---
   // 1) Kitchen Bedrosians Poetry Stone Tile (z = -14.0" to 177.0" step = 191" exact!)
   addBox(rootGroup, -36, -2, -14.0, 210, 2, 191.0, MAT.floor, 'floor');
-  // 2) North Hallway / Dining Area: Big Wide-Plank Hardwood Boards (z = -104" to -14.0"!)
+  // 2) West Hallway / Dining Area: Big Wide-Plank Hardwood Boards (z = -104" to -14.0"!)
   addBox(rootGroup, -36, -2, -104.0, 210, 2, 90.0, MAT.hallWood, 'hallWood');
   // 3) Crisp Flush Tile-to-Wood Transition Strip along exact z = -14.0" divide!
   addBox(rootGroup, -36, -0.02, -14.4, 210, 0.14, 0.8, MAT.transitionStrip, 'hallWood');
-  // 4) South Lower Hallway (1 step down = -7" past z = 177", matching Wide-Plank Hardwood!)
+  // 4) East Lower Hallway (1 step down = -7" past z = 177", matching Wide-Plank Hardwood!)
   addBox(rootGroup, -36, -9, 177, 210, 2, 85, MAT.hallWood, 'hallWood');
   addBox(rootGroup, 0, -7, 176.5, 143, 7, 1.5, MAT.toekick);
 
   // --- WALLS (90" Main Ceiling up to 21'-8" stair wall -> 84" Dropped Ceiling for 3' Fridge/Step ext!) ---
   const westWallStartZ = Math.min(-18, pujaStartZ - 4);
-  addBox(rootGroup, -5, 0, westWallStartZ, 5, 90, 145 - westWallStartZ, MAT.wall); // West Wall ends flush at z=145 UP<- step
-  // East Wall split around Window Opening (z = 52..88, y = 44..84) so real sunlight & garden show through!
-  addBox(rootGroup, 138.125, 0, -16, 5, 90, 68, MAT.wall);    // North of window
-  addBox(rootGroup, 138.125, 0, 88,  5, 90, 89, MAT.wall);    // South of window
+  addBox(rootGroup, -5, 0, westWallStartZ, 5, 90, 145 - westWallStartZ, MAT.wall); // South Wall ends flush at z=145 UP<- step
+  // North Wall split around Window Opening (z = 52..88, y = 44..84) so real sunlight & garden show through!
+  addBox(rootGroup, 138.125, 0, -16, 5, 90, 68, MAT.wall);    // West of window
+  addBox(rootGroup, 138.125, 0, 88,  5, 90, 89, MAT.wall);    // East of window
   addBox(rootGroup, 138.125, 0, 52,  5, 44, 36, MAT.wall);    // Below window
   addBox(rootGroup, 138.125, 84, 52, 5,  6, 36, MAT.wall);    // Header above window to 90" ceiling
   // Crisp White Window Frame & Mullion + Glass
@@ -1452,7 +1452,7 @@ function buildKitchen() {
   beam1.rotation.set(0.18, 0.0, -0.45);
   rootGroup.add(beam1);
 
-  // Open Breakfast Bar on North side of North Peninsula (NO 42" pony wall blocking seating!)
+  // Open Breakfast Bar on West side of West Peninsula (NO 42" pony wall blocking seating!)
 
   // --- FULL ROOF / CEILING (90" Main up to 21'-8" crawlspace wall -> 6" drop to 84" over 3' Fridge/Step ext!) ---
   const ceilStartZ = Math.min(-18, pujaStartZ - 4);
@@ -1500,7 +1500,7 @@ function buildKitchen() {
   diya.position.set(12, 20.6, pz + 10); rootGroup.add(diya);
 
   // ==========================================================================
-  // WEST WALL KITCHEN RUN (Dynamic from W.zStart..177 — ZERO FILLERS at -14"!)
+  // SOUTH WALL KITCHEN RUN (Dynamic from W.zStart..177 — ZERO FILLERS at -14"!)
   // ==========================================================================
   const { isAdv, cookW, towerW, repvW, zStart, flankN, flankS, fillerN, fillerS, upperN, upperS } = W;
   const zFlankN = zStart + fillerN;
@@ -1511,7 +1511,7 @@ function buildKitchen() {
   const zREPV   = zTower + towerW;
   const zFridge = zREPV + repvW; // Always 109.0" exact! (109 + 36 = 145" UP<- step!)
 
-  // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON WEST WALL
+  // FULL-HEIGHT DEKTON BERING SLAB BACKSPLASH ON SOUTH WALL
   addBox(rootGroup, 0, 36.0, zStart,      0.8, 18.2, (zCook - 3) - zStart, MAT.backsplash, 'countertop');
   addBox(rootGroup, 0, 36.0, zCook - 3,   0.8, 30.2, 36,                   MAT.backsplash, 'countertop');
   addBox(rootGroup, 0, 36.0, zFlankS + 3, 0.8, 18.2, zTower - (zFlankS + 3), MAT.backsplash, 'countertop');
@@ -1519,7 +1519,7 @@ function buildKitchen() {
   // Continuous Dekton Bering Countertop across flanks & cooktop
   addBox(rootGroup, 0, 34.5, zStart, 25.5, 1.5, zTower - zStart, MAT.dekton, 'countertop');
 
-  // 0) Advanced Cabinets North Scribe Fillers (ONLY added when fillerN > 0.05!)
+  // 0) Advanced Cabinets West Scribe Fillers (ONLY added when fillerN > 0.05!)
   if (isAdv && fillerN > 0.05) {
     addFiller(rootGroup, 0, 4,  zStart, 24.4, 30.5, fillerN, 'filler');
     addFiller(rootGroup, 0, 54, zStart, 13.4, 36.0, fillerN, 'filler');
@@ -1551,7 +1551,7 @@ function buildKitchen() {
     }
   }
 
-  // 1) North Flanking Base + Wall Unit
+  // 1) West Flanking Base + Wall Unit
   buildFlankBase(zFlankN, flankN, false);
   buildFlankUpper(zFlankN, upperN);
 
@@ -1588,7 +1588,7 @@ function buildKitchen() {
   addBox(rootGroup, 14, 65.8, zCook + 4, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
   addBox(rootGroup, 14, 65.8, zCook + cookW - 8, 2.5, 0.3, 4, MAT.emissiveWarm, 'hood');
 
-  // 3) South Flanking Base + Wall Unit (Option 5 replaces South Upper with 30" Floating Side-Swing Speed Oven!)
+  // 3) East Flanking Base + Wall Unit (Option 5 replaces East Upper with 30" Floating Side-Swing Speed Oven!)
   buildFlankBase(zFlankS, flankS, true);
   if (currentPlan === 5) {
     // OPTION 5: 30" FLOATING SIDE-SWING UPPER SPEED OVEN NEXT TO FRIDGE (y = 53..90, 22" D — ZERO counter lost!)
@@ -1603,7 +1603,7 @@ function buildKitchen() {
 
     // Outer floating enclosure (y = 53..71.5) + deep 22" double-door pantry above (y = 71.5..90: W301824 for Adv!)
     addBox(rootGroup, 0, 53.0, zFO, dFO, 1.0, wFO, MAT.marine, 'floatingOvenW');             // Structural bottom shelf
-    addBox(rootGroup, 0, 54.0, zFO, dFO, 17.5, northStile, MAT.marine, 'floatingOvenW');     // North cheek next to hood
+    addBox(rootGroup, 0, 54.0, zFO, dFO, 17.5, northStile, MAT.marine, 'floatingOvenW');     // West cheek next to hood
     addBox(rootGroup, 0, 54.0, zFO + northStile + ovenW, dFO, 17.5, hingeClear, MAT.marine, 'floatingOvenW'); // Fridge-side stile
     addBox(rootGroup, 0, 71.5, zFO, dFO, 16.5, wFO, MAT.marine, 'floatingOvenW');            // Deep 22" upper pantry box (W301824 to 90"!)
     addBox(rootGroup, 0, 88.0, zFO, dFO + 0.4, 2.0, wFO, MAT.marine, 'floatingOvenW');       // Top trim flush to 90" ceiling
@@ -1620,13 +1620,13 @@ function buildKitchen() {
     buildFlankUpper(zFlankS + 3, upperS);
   }
 
-  // 3b) Advanced Cabinets South Clearance Fillers (ONLY added when fillerS > 0.05!)
+  // 3b) Advanced Cabinets East Clearance Fillers (ONLY added when fillerS > 0.05!)
   if (isAdv && fillerS > 0.05) {
     addFiller(rootGroup, 0, 4,  zFillS, 24.4, 30.5, fillerS, 'filler');
     if (currentPlan !== 5) addFiller(rootGroup, 0, 54, zFillS, 13.4, 36.0, fillerS, 'filler');
   }
 
-  // 4) ERGONOMIC COMBINED SPEED OVEN TOWER ON WEST WALL (Plan 2 only — 24" × 90" H OC2490!)
+  // 4) ERGONOMIC COMBINED SPEED OVEN TOWER ON SOUTH WALL (Plan 2 only — 24" × 90" H OC2490!)
   if (currentPlan === 2) {
     addBox(rootGroup, 0, 0, zTower, 24, 4, towerW, MAT.toekick, 'tower');
     addLEDStrip(rootGroup, 24.0, 3.6, zTower + 0.5, 0.5, 0.4, towerW - 1);
@@ -1660,35 +1660,35 @@ function buildKitchen() {
   addLabel('36" Fridge (84" Ceiling)', 32, 68, zFridge + 18);
 
   // ==========================================================================
-  // EAST U-SHAPED PENINSULAS & SINK WALL (BREAKFAST BAR + CHROME APRON SINK!)
+  // NORTH U-SHAPED PENINSULAS & SINK WALL (BREAKFAST BAR + CHROME APRON SINK!)
   // ==========================================================================
-  // 1) NORTH PENINSULA (67" long x 39.5" deep w/ 14" SEATING OVERHANG — NO SKIRTING ON SEATING SIDE!)
+  // 1) WEST PENINSULA (67" long x 39.5" deep w/ 14" SEATING OVERHANG — NO SKIRTING ON SEATING SIDE!)
   // Base cabinets recessed on kitchen side (z = 1.5..25.5) leaving open knee space from z = -14..1.5!
   addBox(rootGroup, 72.625, 0, 2.5, 65.5, 4, 21.0, MAT.toekick, 'peninsulaN');
   addLEDStrip(rootGroup, 73.5, 3.6, 23.6, 63, 0.4, 0.5);
   addBox(rootGroup, 72.625, 4, 1.5, 65.5, 30.5, 22.5, MAT.marine, 'peninsulaN');
   // Clean recessed knee-wall back panel (no protruding skirting or pony wall!)
   addBox(rootGroup, 72.625, 0, 1.5, 65.5, 4, 1.0, MAT.marine, 'peninsulaN');
-  // Kitchen-side doors facing South (+Z)
+  // Kitchen-side doors facing East (+Z)
   addShakerDoor(rootGroup, 73, 4, 24.4, 18, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
   addShakerDoor(rootGroup, 91, 4, 24.4, 23, 30.5, '+Z', MAT.marine, MAT.marinePanel, 'vert-left', 'peninsulaN');
-  // Dekton Bering Breakfast Bar Top (extends North to z = -14 for generous 14"+ knee overhang!)
+  // Dekton Bering Breakfast Bar Top (extends West to z = -14 for generous 14"+ knee overhang!)
   addBox(rootGroup, 71.125, 34.5, -14.0, 67, 1.5, 39.5, MAT.dekton, 'bar');
-  // Full-depth Dekton Bering Waterfall Slab on West end (cleanly framing seating overhang!)
+  // Full-depth Dekton Bering Waterfall Slab on South end (cleanly framing seating overhang!)
   addBox(rootGroup, 71.125, 0, -14.0, 1.5, 34.5, 39.5, MAT.dekton, 'bar');
-  // 3 Modern Counter-Height Bar Stools tucked cleanly along the North (-Z) seating side!
+  // 3 Modern Counter-Height Bar Stools tucked cleanly along the West (-Z) seating side!
   addBarStool(rootGroup, 85, -15.5, 'bar');
   addBarStool(rootGroup, 105, -15.5, 'bar');
   addBarStool(rootGroup, 125, -15.5, 'bar');
   addLabel('Breakfast Bar Seating (3 Stools • Open Knee Space)', 105, 41, -12, 'accent');
 
-  // 2) EAST SINK WALL BASE RUN (z = 25.5..151.375)
+  // 2) NORTH SINK WALL BASE RUN (z = 25.5..151.375)
   const zPenS = 151.375;
   const eastRunLen = zPenS - 25.5;
   addBox(rootGroup, 116.5, 0, 25.5, 21.6, 4, eastRunLen, MAT.toekick, 'sink');
   addLEDStrip(rootGroup, 116.0, 3.6, 26, 0.5, 0.4, eastRunLen - 1);
   // Base cabinet boxes split around the 36" lowered Apron-Front Sink Base (z = 52.5..88.5)!
-  // 18" Trash Pull-Out box (z = 34.5..52.5); 9" (or 6" Adv) Cutting Board Drying Bay (E-B1) built separately!
+  // 18" Trash Pull-Out box (z = 34.5..52.5); 9" (or 6" Adv) Cutting Board Drying Bay (N-B1) built separately!
   addBox(rootGroup, 114.125, 4, 34.5, 24, 30.5, 18.0, MAT.marine, 'trash');
   addBox(rootGroup, 114.125, 4, 52.5, 24, 22.8, 36.0, MAT.marine, 'sink');
   addBox(rootGroup, 114.125, 4, 88.5, 24, 30.5, eastRunLen - 63.0, MAT.marine, 'prepBar');
@@ -1710,7 +1710,7 @@ function buildKitchen() {
   const dwh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 17, 10), MAT.steel);
   dwh.rotation.x = Math.PI / 2; dwh.position.set(112.3, 30.5, 100.5); registerMesh(dwh, 'dishwasher'); rootGroup.add(dwh);
 
-  // Dekton Bering Backsplash along East Wall (wraps around window sill cleanly!)
+  // Dekton Bering Backsplash along North Wall (wraps around window sill cleanly!)
   addBox(rootGroup, 137.3, 36.0, -14, 0.8, 18.2, 66, MAT.backsplash, 'countertop');
   addBox(rootGroup, 137.3, 36.0, 52,  0.8, 8.0,  36, MAT.backsplash, 'countertop');
   addBox(rootGroup, 137.3, 36.0, 88,  0.8, 18.2, currentPlan === 1 ? 33.4 : 89, MAT.backsplash, 'countertop');
@@ -1720,7 +1720,7 @@ function buildKitchen() {
   addBox(rootGroup, 135.125, 34.5, 52.7, 3.0,  1.5, 35.6, MAT.dekton, 'countertop');
 
   if (currentPlan === 1) {
-    // Plan 1: East Wall 30" x 84" H Chest-Height Speed Oven Tower under 84" Ceiling Drop!
+    // Plan 1: North Wall 30" x 84" H Chest-Height Speed Oven Tower under 84" Ceiling Drop!
     // Advanced exact math (38.875"): B06 (6") + OC3084 (30") + BF3 (2.875" corner filler) = 38.875" EXACT!
     // Artistic exact math (38.875"): 8.875" pull-out + 30" Custom Tower = 38.875" EXACT!
     const pullW = isAdv ? 6.0 : 8.875;
@@ -1736,7 +1736,7 @@ function buildKitchen() {
     addShakerDoor(rootGroup, 111.7, 58, zET + 15, 15, 25.5, '-X', MAT.marine, MAT.marinePanel, 'vert-bottom-left', 'tower');
     if (isAdv) addFiller(rootGroup, 113.7, 4, zET + 30, 24.4, 30.5, 2.875, 'filler'); // 6 + 30 + 2.875 = 38.875" EXACT!
   } else if (currentPlan === 3) {
-    // Plan 3: Under-Counter 30" Speed Oven in East Prep Bar (38.875" EXACT!)
+    // Plan 3: Under-Counter 30" Speed Oven in North Prep Bar (38.875" EXACT!)
     // Advanced: B06 (6") + BMOC30 (30") + BF3 (2.875") = 38.875" EXACT! Artistic: 8.875" + 30" = 38.875" EXACT!
     const p3W = isAdv ? 6.0 : 8.875;
     const zUC = 112.5 + p3W;
@@ -1746,7 +1746,7 @@ function buildKitchen() {
     if (isAdv) addFiller(rootGroup, 113.7, 4, zUC + 30, 24.4, 30.5, 2.875, 'filler'); // 6 + 30 + 2.875 = 38.875" EXACT!
     addBox(rootGroup, 112.625, 34.5, 88.3, 25.5, 1.5, 63.075, MAT.dekton, 'countertop');
   } else {
-    // Plans 2, 4, 5: Full open 38.875" Extended East Prep Bar (Adv: 3DB36 [36"] + BF3 [2.875"] = 38.875" EXACT!)
+    // Plans 2, 4, 5: Full open 38.875" Extended North Prep Bar (Adv: 3DB36 [36"] + BF3 [2.875"] = 38.875" EXACT!)
     if (isAdv) {
       addThreeDrawerBase(rootGroup, 114.125, 112.5, 36, 24, '-X', 'prepBar');
       addFiller(rootGroup, 113.7, 4, 148.5, 24.4, 30.5, 2.875, 'filler');
@@ -1761,9 +1761,9 @@ function buildKitchen() {
   // Flush Chrome Apron-Front Sink (visible chrome tub from y=26.8..36, flush rim w/ Dekton Bering!)
   addChromeApronSink(rootGroup, 113.7, 36.0, 52.7, 'sink');
 
-  // East Wall Upper Cabinets (84" Dropped Ceiling starts at z = 109 -> 68.00" exact run to z = 177!)
+  // North Wall Upper Cabinets (84" Dropped Ceiling starts at z = 109 -> 68.00" exact run to z = 177!)
   if (currentPlan === 4) {
-    // OPTION 4: 30" FLOATING SIDE-SWING UPPER SPEED OVEN ON EAST WALL
+    // OPTION 4: 30" FLOATING SIDE-SWING UPPER SPEED OVEN ON NORTH WALL
     // Adv exact math (68.00"): 30" W301224+OvenBox (109..139) + W1830 (18") + W1830 (18") + WF330 (2.0") = 68.00" EXACT!
     // Artistic exact math (68.00"): 30" Floating Box (109..139) + 38" Custom Upper (139..177) = 68.00" EXACT!
     const wFO = 30.0;
@@ -1813,7 +1813,7 @@ function buildKitchen() {
     }
   }
 
-  // 3) SOUTH PENINSULA (Flush with UP Step at z = 177!)
+  // 3) EAST PENINSULA (Flush with UP Step at z = 177!)
   addBox(rootGroup, 73.25, 0, zPenS + 1, 64.875, 4, 23, MAT.toekick, 'peninsulaS');
   addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 0.6, 63, 0.4, 0.5);
   addLEDStrip(rootGroup, 73.5, 3.6, zPenS + 24.4, 63, 0.4, 0.5);
@@ -1826,12 +1826,12 @@ function buildKitchen() {
   addBox(rootGroup, 71.0, 34.5, zPenS - 0.5, 67.125, 1.5, 26.125, MAT.dekton, 'countertop');
 
   // ==========================================================================
-  // COUNTERTOP APPLIANCES & GREENS (Rotimatic next to Instant Pot on South Peninsula!)
+  // COUNTERTOP APPLIANCES & GREENS (Rotimatic next to Instant Pot on East Peninsula!)
   // ==========================================================================
-  // 1) Instant Pot on open South Peninsula
+  // 1) Instant Pot on open East Peninsula
   addInstantPot(rootGroup, 86, 36.0, zPenS + 13, 'instantpot');
 
-  // 2) 4D Animated Rotimatic RIGHT NEXT TO INSTANT POT on South Peninsula, tucked under the East upper cabinet!
+  // 2) 4D Animated Rotimatic RIGHT NEXT TO INSTANT POT on East Peninsula, tucked under the North upper cabinet!
   addRotimatic4D(rootGroup, 130.5, 36.0, zPenS + 23.0, Math.PI, 'rotimatic');
 
   // 3) Lush Kitchen Greenery
@@ -1864,7 +1864,7 @@ const CAM_PRESETS = {
   overview:  { pos: [64, 60, 255],  target: [68, 42, 86] },
   inside:    { pos: [66, 56, 168],  target: [68, 58, 52] },
   cooktop:   { pos: [102, 54, 78],  target: [14, 36, 74] },
-  rotimatic: { pos: [98, 56, 108],  target: [110, 42, 162] }, // South Peninsula: 4D Rotimatic + Instant Pot!
+  rotimatic: { pos: [98, 56, 108],  target: [110, 42, 162] }, // East Peninsula: 4D Rotimatic + Instant Pot!
   bar:       { pos: [88, 54, -74],  target: [104, 30, -4] },
   sink:      { pos: [66, 48, 72],   target: [122, 36, 70] },
   cuttingBoard: { pos: [70, 29, 38], target: [118, 19, 30] },
@@ -1882,11 +1882,11 @@ function getInspectInfo(id) {
   const catalog = {
     filler: {
       badge: 'Standard 3"-Increment Filler / End Panel',
-      title: fillerW > 0.05 ? 'Scribed Cabinet Filler Strip (BF3 / WF3) & Fridge Panel (REPV3084)' : 'Fridge End Panel (REPV3084) & East Corner Fillers (0" West Filler!)',
+      title: fillerW > 0.05 ? 'Scribed Cabinet Filler Strip (BF3 / WF3) & Fridge Panel (REPV3084)' : 'Fridge End Panel (REPV3084) & North Corner Fillers (0" South Filler!)',
       dims: fillerW > 0.05
-        ? `West Wall: ${fillerW}" BF3/WF3 North + ${fillerW}" BF3/WF3 South + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South`
-        : 'West Wall: 0" FILLERS (Exact 3" SKU fit!) + 1.5" REPV3084 • East Corners: 3" BF3 North + 2.875" BF3 South',
-      desc: 'Because standard prefabricated cabinets come in 3" width increments, aligning the Puja start flush with the Breakfast Bar seating edge (-14") eliminates West-wall fillers completely!',
+        ? `South Wall: ${fillerW}" BF3/WF3 West + ${fillerW}" BF3/WF3 East + 1.5" REPV3084 • North Corners: 3" BF3 West + 2.875" BF3 East`
+        : 'South Wall: 0" FILLERS (Exact 3" SKU fit!) + 1.5" REPV3084 • North Corners: 3" BF3 West + 2.875" BF3 East',
+      desc: 'Because standard prefabricated cabinets come in 3" width increments, aligning the Puja start flush with the Breakfast Bar seating edge (-14") eliminates South-wall fillers completely!',
       brands: 'Advanced Cabinets Stock SKUs: BF3 (Base Filler), WF336/WF330 (Wall Filler), REPV3084 (1.5" Fridge End Panel)'
     },
     impulse: {
@@ -1908,7 +1908,7 @@ function getInspectInfo(id) {
     flankBase: {
       badge: 'Cooktop Flanking Base Cabinet',
       title: isAdv ? `SKU ${baseSku} — ${flankW}" Standard Base` : `${flankW}" Custom Wide Double-Door Base Cabinet`,
-      dims: `${flankW}" W × 24" D × 34.5" H • West Run: ${westRun}" (${fillerW > 0.05 ? fillerW + '" filler' : '0" West filler!'})`,
+      dims: `${flankW}" W × 24" D × 34.5" H • South Run: ${westRun}" (${fillerW > 0.05 ? fillerW + '" filler' : '0" South filler!'})`,
       desc: isAdv
         ? (fillerW > 0.05 ? `Standard 3"-increment cabinet paired with a ${fillerW}" BF3 filler.` : 'Exact zero-filler fit using standard 3"-increment SKUs!')
         : 'Exact custom width with zero fillers needed; center-opening double doors give full unobstructed cabinet access.',
@@ -1943,21 +1943,21 @@ function getInspectInfo(id) {
       dims: `${towerW}" W × 24"–26" D × ${currentPlan === 1 ? '84"' : '90"'} H (2 deep drawers below + pantry above)`,
       desc: currentPlan === 1
         ? 'Standard 84"-high oven cabinet tucked under the 84" dropped ceiling directly across from the fridge!'
-        : 'Positioned flush beside the 36" refrigerator inside your exact 159" West kitchen wall.',
+        : 'Positioned flush beside the 36" refrigerator inside your exact 159" South kitchen wall.',
       brands: makerLabel
     },
     floatingOven: {
-      badge: 'Option 4: East Floating Upper Oven',
+      badge: 'Option 4: North Floating Upper Oven',
       title: '26" Floating Side-Swing Speed Oven Enclosure + 12.5" Tip-Up',
       dims: '26" W × 22" D × 31" H (Bottom at 53" AFF • 17" Open Counter Below • Flush to 84" Ceiling)',
-      desc: 'Anchored to wall studs + 84" ceiling joists above—zero legs on the Dekton counter! Leaves the full 38.875" East Prep Bar and the South Peninsula Rotimatic corner 100% open & bright. Left-hinged door swings North toward DW!',
+      desc: 'Anchored to wall studs + 84" ceiling joists above—zero legs on the Dekton counter! Leaves the full 38.875" North Prep Bar and the East Peninsula Rotimatic corner 100% open & bright. Left-hinged door swings West toward DW!',
       brands: 'Panasonic HomeCHEF 4-in-1 (NN-CD87KS + NN-TK81KCS 24" trim kit, ~38 lbs, 120V), Electrolux EMBS2411BB, or Gaggenau BMP 251'
     },
     floatingOvenW: {
-      badge: 'Option 5: 30" West Floating Upper Oven (Best of Both!)',
+      badge: 'Option 5: 30" South Floating Upper Oven (Best of Both!)',
       title: isAdv ? '30" Floating Side-Swing Speed Oven + W301824 Deep Pantry' : '34.5" Custom Floating 30" Speed Oven + Deep Pantry',
       dims: isAdv ? '30" W × 22" D × 37" H (+ 3" WF336 + 1.5" REPV = 4.5" Fridge Clearance • Flush to 90" Ceiling)' : '34.5" W × 22" D × 37" H (30" Oven + 3" Fridge Stile • Bottom @ 53" AFF • Flush to 90" Ceiling)',
-      desc: 'Anchors right into the 27"-deep Fridge side panel + West wall studs—ZERO counter space compromised on EITHER wall! Full 28" North & 36" South Dekton counters on West Wall AND full 38.875" East Prep Bar + wide-open Rotimatic corner!',
+      desc: 'Anchors right into the 27"-deep Fridge side panel + South wall studs—ZERO counter space compromised on EITHER wall! Full 28" West & 36" East Dekton counters on South Wall AND full 38.875" North Prep Bar + wide-open Rotimatic corner!',
       brands: '30" Side-Swing: Electrolux EMBS2411BB (30" kit), Wolf 30" Convection MW, Gaggenau BM 484 | 30" Drop-Down: GE Advantium PSB9120, Fulgor F6PSPD30S1, Bosch HMC80152UC'
     },
     fridge: {
@@ -1984,7 +1984,7 @@ function getInspectInfo(id) {
     dishwasher: {
       badge: 'Dishwasher',
       title: '24" Stainless Steel Dishwasher',
-      dims: '24" W × 24" D × 34" H (immediately South of 36" Sink)',
+      dims: '24" W × 24" D × 34" H (immediately East of 36" Sink)',
       desc: 'Ultra-quiet stainless dishwasher positioned right beside the chrome apron-front sink for easy rinsing and loading.',
       brands: 'Bosch 800 Series SHP78CM5N (CrystalDry, 42 dBA) or Miele G 7166 SCVi'
     },
@@ -1992,20 +1992,20 @@ function getInspectInfo(id) {
       badge: 'Pull-Out Storage',
       title: isAdv ? 'SKUs TB18 + B06 + 3" BF3 Corner Filler' : '18" Trash Pull-Out + 9" Cutting Board Cabinet',
       dims: isAdv ? '18" Trash + 6" Pull-Out + 3" Corner Filler = 27" exact' : '18" W Trash Pull-Out + 9" W Cutting Board Base = 27" exact',
-      desc: 'Positioned immediately North of the sink for fast prep cleanup.',
+      desc: 'Positioned immediately West of the sink for fast prep cleanup.',
       brands: makerLabel
     },
     prepBar: {
-      badge: 'Extended East Prep Cabinet',
+      badge: 'Extended North Prep Cabinet',
       title: isAdv
         ? (currentPlan === 3 ? 'SKU B09 (9" Pull-Out)' : 'SKU 3DB36 (36" 3-Drawer Base) + 2.875" BF3 Filler')
         : (currentPlan === 3 ? '9" Custom Tray Pull-Out' : '39" Extended Custom Prep Cabinet'),
       dims: currentPlan === 3 ? '9" W × 24" D × 34.5" H' : (isAdv ? '36" 3-Drawer Base + 2.875" BF3 Scribe Filler = 38.875"' : '39" W × 24" D × 34.5" H'),
-      desc: 'Reclaimed by pushing the South Peninsula flush to the kitchen step-up line.',
+      desc: 'Reclaimed by pushing the East Peninsula flush to the kitchen step-up line.',
       brands: makerLabel
     },
     eastUpper: {
-      badge: 'East Wall Upper Cabinets',
+      badge: 'North Wall Upper Cabinets',
       title: isAdv ? 'Standard SKUs W3336, W2136 & W3330' : 'Custom Wall Cabinets (33.5" H / 27.5" H Drop)',
       dims: isAdv ? '36" H Uppers (90" main ceiling) stepping to 30" H (W3330 under 84" ceiling!)' : '13" D × 33.5" H stepping to 27.5" H under 84" dropped ceiling',
       desc: 'Equipped with warm under-cabinet LED strips washing the Dekton Bering backsplash.',
@@ -2015,19 +2015,19 @@ function getInspectInfo(id) {
       badge: 'Breakfast Bar Seating',
       title: '67" Waterfall Breakfast Bar + 3 High Stools',
       dims: '67" L × 39.5" D (14" Open Seating Overhang, 36" Counter H) • 25" Seat Height Stools',
-      desc: 'Pony wall and skirting removed on the North side for comfortable dining knee space, framed by a full-depth Dekton Bering waterfall edge.',
-      brands: 'Countertop: Cosentino Dekton Bering • Stools: West Elm Slope Leather, Article Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
+      desc: 'Pony wall and skirting removed on the West side for comfortable dining knee space, framed by a full-depth Dekton Bering waterfall edge.',
+      brands: 'Countertop: Cosentino Dekton Bering • Stools: South Elm Slope Leather, Article Leno, or Crate & Barrel Tig 24"–26" Counter Stools'
     },
     peninsulaN: {
-      badge: 'North Peninsula Base',
+      badge: 'West Peninsula Base',
       title: isAdv ? 'SKUs B18 + B24 + BBC45L (67" Run)' : '18" Oil Pull-Out + 49" Corner Le Mans Unit',
       dims: '67" Total Base Run (Recessed 24" D under Breakfast Bar)',
       desc: isAdv ? 'Standard 18" + 24" bases paired with Blind Base Corner BBC45L + 1" filler.' : 'Houses the Encore oil metal pull-out rack and Kesseböhmer Le Mans II blind-corner shelves.',
       brands: makerLabel
     },
     peninsulaS: {
-      badge: 'South Peninsula Base',
-      title: isAdv ? 'SKUs BBC45L + B21 + 3/8" Scribe (66-3/8" Run)' : '66-3/8" South Peninsula + Corner Le Mans',
+      badge: 'East Peninsula Base',
+      title: isAdv ? 'SKUs BBC45L + B21 + 3/8" Scribe (66-3/8" Run)' : '66-3/8" East Peninsula + Corner Le Mans',
       dims: '66-3/8" L × 25-5/8" D × 36" H (Flush with Kitchen Step-Up)',
       desc: 'Wainscot panelled exterior facing the step-down hallway, double doors + corner storage inside, and ambient toekick LEDs.',
       brands: makerLabel
@@ -2036,21 +2036,21 @@ function getInspectInfo(id) {
       badge: '4D Animated Smart Appliance',
       title: 'Rotimatic / Rotimatic NEXT',
       dims: '15.7" W × 15.7" D × 14.2" H (Classic) or 11" W × 18.3" D × 14.5" H (NEXT) • 120V',
-      desc: 'Positioned on the South Peninsula right beside the Instant Pot and tucked neatly under the East upper cabinet (vents out sides/rear, not upward!).',
+      desc: 'Positioned on the East Peninsula right beside the Instant Pot and tucked neatly under the North upper cabinet (vents out sides/rear, not upward!).',
       brands: 'Zimplistic Rotimatic Plus or Rotimatic NEXT (White / Matte Slate)'
     },
     instantpot: {
       badge: 'Countertop Pressure Cooker',
       title: 'Instant Pot (6-Qt / 8-Qt)',
       dims: '~13" Diameter × 12.8" H • Open Ceiling Above for Steam Safety',
-      desc: 'Placed on the open South Peninsula right next to the Rotimatic—steam vents freely without touching painted MDF upper cabinets.',
+      desc: 'Placed on the open East Peninsula right next to the Rotimatic—steam vents freely without touching painted MDF upper cabinets.',
       brands: 'Instant Pot Pro 6-Qt / 8-Qt or Instant Pot Duo Plus'
     },
     puja: {
-      badge: 'Puja Enclosure (Faces North)',
+      badge: 'Puja Enclosure (Faces West)',
       title: '24" Aged Cedar Rift-Cut White Oak Puja',
       dims: '24" W × 24" D • 19" H Bench Drawer (4" toe) • Flush w/ Cabinets & Peninsula',
-      desc: 'Opens North (away from the kitchen), strictly flush within 24" cabinet depth with zero walkway jut-out, topped with 3/4" Dekton Bering.',
+      desc: 'Opens West (away from the kitchen), strictly flush within 24" cabinet depth with zero walkway jut-out, topped with 3/4" Dekton Bering.',
       brands: 'Custom Rift Cut White Oak (or standard B24 vanity/bench drawer modified to 19" H), Aged Cedar Flat Sheen Stain'
     },
     countertop: {
@@ -2188,11 +2188,11 @@ const PLANS = {
     zones: [
       { id: 'impulse', cam: 'cooktop', tag: '30" • $6,999', name: '30" Impulse Labs + Deep Drawers', desc: '29.5" counters on BOTH sides! 2 deep 30" cookware drawers below the 6.5" battery (best airflow, no heat barrier).' },
       { id: 'microwave', cam: 'microwave', tag: '24" Tower • Chest H', name: '24" Combined Speed Oven (MW+AirFry)', desc: 'Replaces microwave, air fryer & occasional oven in one ergonomic chest-height unit (e.g., KitchenAid KMBS724SPS).' },
-      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: '15.7"×15.7"×14.2" tucked cleanly below the North upper cabinet (no upward heat!), leaving the entire Breakfast Bar open for dining!' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: '15.7"×15.7"×14.2" tucked cleanly below the West upper cabinet (no upward heat!), leaving the entire Breakfast Bar open for dining!' },
       { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: '14" Dekton Bering seating overhang with open knee space (no skirting/pony wall) and 3 modern counter-height stools.' },
       { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush with Dekton Bering counter; deep chrome tub visible on front with lowered Marine Blue cabinet doors underneath.' },
-      { id: 'instantpot', cam: 'overview', tag: '66-3/8" Peninsula', name: 'Instant Pot (South Peninsula)', desc: 'Open ceiling overhead protects matte MDF cabinets from steam.' },
-      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing North, strictly within 24" depth with zero protrusion into the kitchen passage.' },
+      { id: 'instantpot', cam: 'overview', tag: '66-3/8" Peninsula', name: 'Instant Pot (East Peninsula)', desc: 'Open ceiling overhead protects matte MDF cabinets from steam.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing West, strictly within 24" depth with zero protrusion into the kitchen passage.' },
     ]
   },
   2: {
@@ -2201,22 +2201,22 @@ const PLANS = {
     zones: [
       { id: 'microwave', cam: 'microwave', tag: '30" Tower • Chest H', name: '30" Combined Speed Oven (MW+AirFry)', desc: 'Larger 30" cavity for microwave, air frying, and occasional baking at ideal chest height.' },
       { id: 'impulse', cam: 'cooktop', tag: '30" + 26.5" Flanks', name: '30" Impulse Labs + Deep Drawers', desc: 'Generous 26.5" prep counters on both sides + 2 deep pots/pans drawers below.' },
-      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Tucked below the North upper cabinet right next to the cooktop; keeps the Breakfast Bar open for eating!' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Tucked below the West upper cabinet right next to the cooktop; keeps the Breakfast Bar open for eating!' },
       { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: '14" Dekton Bering overhang, zero skirting, and 3 counter-height stools.' },
       { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush chrome apron-front sink with lowered cabinet doors underneath + sunlit garden.' },
-      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing North, flush with the North Peninsula.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: 'Aged Cedar oak bench facing West, flush with the West Peninsula.' },
     ]
   },
   3: {
     title: 'Plan 3: 30" Impulse + MEGA 41.5" Flanks + 30" Speed Oven Across Fridge',
-    desc: 'Puts the 30" Combined Speed Oven tower on the East wall directly across from the fridge (84" tall under the dropped ceiling), unlocking a MASSIVE 41.5" (~3.5 feet!) of Dekton Bering counter on BOTH sides of your 30" Impulse cooktop!',
+    desc: 'Puts the 30" Combined Speed Oven tower on the North wall directly across from the fridge (84" tall under the dropped ceiling), unlocking a MASSIVE 41.5" (~3.5 feet!) of Dekton Bering counter on BOTH sides of your 30" Impulse cooktop!',
     zones: [
       { id: 'impulse', cam: 'cooktop', tag: '41.5" EACH SIDE!', name: '30" Impulse + MEGA 41.5" Counters', desc: '41.5" + 30" + 41.5" + 36" Fridge = 149" exact! Enormous uninterrupted prep counters + deep drawers below.' },
-      { id: 'microwave', cam: 'microwave', tag: 'Across Fridge • 84"H', name: '30" Speed Oven Tower (East Wall)', desc: 'Pivot 180° from fridge to chest-height MW + Air Fry + Bake, with the South Peninsula right beside it as a landing zone!' },
-      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Sits cleanly below the huge 41.5" North upper cabinet with tons of prep room right next to it!' },
+      { id: 'microwave', cam: 'microwave', tag: 'Across Fridge • 84"H', name: '30" Speed Oven Tower (North Wall)', desc: 'Pivot 180° from fridge to chest-height MW + Air Fry + Bake, with the East Peninsula right beside it as a landing zone!' },
+      { id: 'rotimatic', cam: 'rotimatic', tag: 'Under Upper Cab', name: '4D Rotimatic (Beside Cooktop)', desc: 'Sits cleanly below the huge 41.5" West upper cabinet with tons of prep room right next to it!' },
       { id: 'bar', cam: 'bar', tag: '3 High Stools', name: 'Breakfast Bar (67" Waterfall)', desc: 'Open 14" Dekton Bering dining overhang with 3 high stools & no skirting.' },
       { id: 'sink', cam: 'sink', tag: 'Chrome Apron', name: 'Chrome Apron-Front Sink & Window', desc: 'Flush chrome apron-front sink with lowered Marine Blue doors & sunlit garden window.' },
-      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: '24" Aged Cedar oak Puja facing North, zero jut-out into walkway.' },
+      { id: 'puja', cam: 'puja', tag: '24" • Aligned', name: '24" Puja (Flush w/ Peninsula)', desc: '24" Aged Cedar oak Puja facing West, zero jut-out into walkway.' },
     ]
   }
 };
@@ -2226,90 +2226,90 @@ function getActivePlans() {
   const w2 = solveWestLayout(currentMaker, 2, pujaStartZ);
   const w3 = solveWestLayout(currentMaker, 3, pujaStartZ);
   if (currentMaker === 'advanced') {
-    const fNote = (w) => w.fillerW > 0.05 ? `${w.fillerW}" BF3 × 2` : '0" West Fillers!';
+    const fNote = (w) => w.fillerW > 0.05 ? `${w.fillerW}" BF3 × 2` : '0" South Fillers!';
     return {
       1: {
-        title: `Advanced Plan 1: B30 Flanks + East OC3084 Tower (131.5" West / 177" East)`,
-        desc: `West (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV3096(84"cut) + 36" Fridge(W361224). East Prep (38.875"): B06 + OC3084 + 2.875" BF3.`,
+        title: `Advanced Plan 1: B30 Flanks + North OC3084 Tower (131.5" South / 177" North)`,
+        desc: `South (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV3096(84"cut) + 36" Fridge(W361224). North Prep (38.875"): B06 + OC3084 + 2.875" BF3.`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'West: 2" BF3×2 + 1.5" REPV = 5.5". East Base: 3" BF3 (N) + 2.875" BF3 (S). East Uppers (84" drop): W0930 + 0.5" + OC3084 + W2730 + 1.5" = 68.0" exact.' },
-          { id: 'microwave', cam: 'microwave', tag: 'SKU OC3084', name: '30" East Speed Oven Tower (OC3084)', desc: 'Standard 30"×84"H tall oven cabinet fits under your 84" ceiling drop with zero cutting!' },
+          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'South: 2" BF3×2 + 1.5" REPV = 5.5". North Base: 3" BF3 (N) + 2.875" BF3 (S). North Uppers (84" drop): W0930 + 0.5" + OC3084 + W2730 + 1.5" = 68.0" exact.' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU OC3084', name: '30" North Speed Oven Tower (OC3084)', desc: 'Standard 30"×84"H tall oven cabinet fits under your 84" ceiling drop with zero cutting!' },
           { id: 'impulse', cam: 'cooktop', tag: 'B30 + 2DB30 + B30', name: '30" Impulse + B30 Flanks', desc: '2" BF3 + B30 + 2DB30 + B30 + 2" BF3 = 94.0" exact; W2736 + 36" Hood + W2736 above (90" ceiling!).' },
           { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: '3" BF3 + B06 (cutting board bay) + TB18 + FSB36 + 24" DW = 87.0" exact.' },
-          { id: 'rotimatic', cam: 'rotimatic', tag: 'South Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula 66.375": BBC45L (45") + B21 (21") + 0.375" scribe.' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'East Peninsula', name: '4D Rotimatic + Instant Pot', desc: 'East Peninsula 66.375": BBC45L (45") + B21 (21") + 0.375" scribe.' },
         ]
       },
       2: {
-        title: `Advanced Plan 2: B18 Flanks + West OC2490 Tower (131.5" West / 177" East)`,
-        desc: `West (131.5"): 2" BF3 + B18 + 2DB30 + B18 + 2" BF3 + OC2490 + 1.5" REPV + 36" Fridge. East Prep (38.875"): 3DB36 + 2.875" BF3.`,
+        title: `Advanced Plan 2: B18 Flanks + South OC2490 Tower (131.5" South / 177" North)`,
+        desc: `South (131.5"): 2" BF3 + B18 + 2DB30 + B18 + 2" BF3 + OC2490 + 1.5" REPV + 36" Fridge. North Prep (38.875"): 3DB36 + 2.875" BF3.`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'West Base/Upper: 2" BF3/WF336×2 + 1.5" REPV. East: 3" BF3 (N) + 2.875" BF3 (S). East 84" Uppers: W3330 + W3330 + 2.0" WF330 = 68.0" exact.' },
-          { id: 'microwave', cam: 'microwave', tag: 'SKU OC2490', name: '24" West Speed Oven Tower (OC2490)', desc: 'Standard 24"×90"H tall oven cabinet fits 90" main ceiling cleanly; keeps East Prep Bar wide open.' },
+          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'South Base/Upper: 2" BF3/WF336×2 + 1.5" REPV. North: 3" BF3 (N) + 2.875" BF3 (S). North 84" Uppers: W3330 + W3330 + 2.0" WF330 = 68.0" exact.' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU OC2490', name: '24" South Speed Oven Tower (OC2490)', desc: 'Standard 24"×90"H tall oven cabinet fits 90" main ceiling cleanly; keeps North Prep Bar wide open.' },
           { id: 'impulse', cam: 'cooktop', tag: 'B18 + 2DB30 + B18', name: '30" Impulse + B18 Flanks', desc: '2" + 18" + 30" + 18" + 2" + 24" OC2490 = 94.0" exact; W1536 + 36" Hood + W1536 above.' },
-          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer East Prep Bar', desc: '3DB36 (36") + 2.875" BF3 corner filler = 38.875" exact under W3330+W3330+2"WF330.' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '36" 3-Drawer North Prep Bar', desc: '3DB36 (36") + 2.875" BF3 corner filler = 38.875" exact under W3330+W3330+2"WF330.' },
           { id: 'sink', cam: 'sink', tag: 'SKU FSB36', name: 'Chrome Apron Sink (FSB36)', desc: '3" BF3 + B06 + TB18 + FSB36 + 24" DW.' },
         ]
       },
       3: {
-        title: `Advanced Plan 3: B30 Flanks + East Under-Counter BMOC24 (131.5" West)`,
-        desc: `West (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV + 36" Fridge. East Prep (38.875"): B12 + BMOC24 + 2.875" BF3.`,
+        title: `Advanced Plan 3: B30 Flanks + North Under-Counter BMOC24 (131.5" South)`,
+        desc: `South (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV + 36" Fridge. North Prep (38.875"): B12 + BMOC24 + 2.875" BF3.`,
         zones: [
-          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'West: 2" BF3×2 + 1.5" REPV. East Prep: B12 (12") + BMOC24 (24") + 2.875" BF3 = 38.875" exact. East 84" Uppers: W3330 + W3330 + 2.0" WF330 = 68.0" exact.' },
-          { id: 'microwave', cam: 'microwave', tag: 'SKU BMOC24', name: '24" Under-Counter Speed Oven (East)', desc: 'Zero tall towers anywhere—maximum continuous Dekton counter on both walls!' },
+          { id: 'filler', cam: 'cooktop', tag: 'Exact 0.00" Sum', name: 'Verified SKU & Filler Totals', desc: 'South: 2" BF3×2 + 1.5" REPV. North Prep: B12 (12") + BMOC24 (24") + 2.875" BF3 = 38.875" exact. North 84" Uppers: W3330 + W3330 + 2.0" WF330 = 68.0" exact.' },
+          { id: 'microwave', cam: 'microwave', tag: 'SKU BMOC24', name: '24" Under-Counter Speed Oven (North)', desc: 'Zero tall towers anywhere—maximum continuous Dekton counter on both walls!' },
           { id: 'impulse', cam: 'cooktop', tag: 'B30 + 2DB30 + B30', name: '30" Impulse + B30 Flanks', desc: 'Full 30" bases on both sides of cooktop + W2736 uppers (90" ceiling) framing 36" hood.' },
-          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula (BBC45L + B21 + 0.375" scribe) stays 100% open & bright.' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'East Peninsula (BBC45L + B21 + 0.375" scribe) stays 100% open & bright.' },
         ]
       },
       4: {
-        title: `Advanced Plan 4 (East Floating): B30 Flanks + 27" Floating Upper Oven`,
-        desc: `West (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV + 36" Fridge. East 84" Uppers (68"): 27" W271224/Box + W2130 + W1830 + 2" WF330.`,
+        title: `Advanced Plan 4 (North Floating): B30 Flanks + 27" Floating Upper Oven`,
+        desc: `South (131.5"): 2" BF3 + B30 + 2DB30 + B30 + 2" BF3 + 1.5" REPV + 36" Fridge. North 84" Uppers (68"): 27" W271224/Box + W2130 + W1830 + 2" WF330.`,
         zones: [
-          { id: 'floatingOven', cam: 'microwave', tag: '27" W271224 + Box', name: 'East Floating Side-Swing Speed Oven', desc: '27"W × 22"D box (53"–71.5"H) + W271224 tip-up to 84" + W2130 + W1830 + 2.0" WF330 = 68.0" exact!' },
+          { id: 'floatingOven', cam: 'microwave', tag: '27" W271224 + Box', name: 'North Floating Side-Swing Speed Oven', desc: '27"W × 22"D box (53"–71.5"H) + W271224 tip-up to 84" + W2130 + W1830 + 2.0" WF330 = 68.0" exact!' },
           { id: 'impulse', cam: 'cooktop', tag: 'B30 + 2DB30 + B30', name: '30" Impulse + B30 Flanks', desc: '2" BF3 + B30 + 2DB30 + B30 + 2" BF3 = 94.0" exact.' },
-          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: 'Full Open 38.875" East Prep Bar', desc: '3DB36 (36") + 2.875" BF3 = 38.875" exact underneath floating oven.' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: 'Full Open 38.875" North Prep Bar', desc: '3DB36 (36") + 2.875" BF3 = 38.875" exact underneath floating oven.' },
           { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'Zero dead corner! Shallow 12" W1830 above Rotimatic stays bright and open.' },
         ]
       },
       5: {
-        title: `Advanced Plan 5 (DEFAULT — 30" West Floating): B27/B33 Flanks + W301824 Oven by Fridge`,
-        desc: `West Base (131.5"): 1" BF3 + B27 + 2DB30 + B33 + 3" BF3 + 1.5" REPV + 36" Fridge. West Upper (90" Ceiling): 1" WF336 + W2436 + 36" Hood + 30" W301824/Oven + 3" WF336 = 94.0" exact!`,
+        title: `Advanced Plan 5 (DEFAULT — 30" South Floating): B27/B33 Flanks + W301824 Oven by Fridge`,
+        desc: `South Base (131.5"): 1" BF3 + B27 + 2DB30 + B33 + 3" BF3 + 1.5" REPV + 36" Fridge. South Upper (90" Ceiling): 1" WF336 + W2436 + 36" Hood + 30" W301824/Oven + 3" WF336 = 94.0" exact!`,
         zones: [
-          { id: 'floatingOvenW', cam: 'microwave', tag: '30" W301824 + 3" WF3', name: '30" West Floating Speed Oven (30" SKU)', desc: '30"W × 22"D oven box (53"–71.5"H) + W301824 (18"H deep pantry to 90" ceiling!) + 3.0" WF336 hinge filler + 1.5" REPV = 34.5" exact! ZERO counter lost!' },
-          { id: 'filler', cam: 'cooktop', tag: '90"/84" Exact Audit', name: 'Verified 30" Oven SKU Schedule', desc: 'West Base: 1+27+30+33+3+1.5+36 = 131.5" (+27.5" Puja = 159.0"). West Upper: 1+24+36+30+3+1.5+36 = 131.5"! East: W3336, W2136, W3330×2 + 2" WF330!' },
-          { id: 'impulse', cam: 'cooktop', tag: 'B27 + 2DB30 + B33', name: '30" Impulse + 28"/36" Counters', desc: 'Full uninterrupted 28" North & 36" South Dekton counters + 2 deep pots/pans drawers + 36" hood.' },
-          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '100% Open East Prep Bar (38.875")', desc: '3DB36 (36") + 2.875" BF3 corner filler; shallow 12" W3330×2 + 2" WF330 above!' },
+          { id: 'floatingOvenW', cam: 'microwave', tag: '30" W301824 + 3" WF3', name: '30" South Floating Speed Oven (30" SKU)', desc: '30"W × 22"D oven box (53"–71.5"H) + W301824 (18"H deep pantry to 90" ceiling!) + 3.0" WF336 hinge filler + 1.5" REPV = 34.5" exact! ZERO counter lost!' },
+          { id: 'filler', cam: 'cooktop', tag: '90"/84" Exact Audit', name: 'Verified 30" Oven SKU Schedule', desc: 'South Base: 1+27+30+33+3+1.5+36 = 131.5" (+27.5" Puja = 159.0"). South Upper: 1+24+36+30+3+1.5+36 = 131.5"! North: W3336, W2136, W3330×2 + 2" WF330!' },
+          { id: 'impulse', cam: 'cooktop', tag: 'B27 + 2DB30 + B33', name: '30" Impulse + 28"/36" Counters', desc: 'Full uninterrupted 28" West & 36" East Dekton counters + 2 deep pots/pans drawers + 36" hood.' },
+          { id: 'prepBar', cam: 'sink', tag: 'SKU 3DB36', name: '100% Open North Prep Bar (38.875")', desc: '3DB36 (36") + 2.875" BF3 corner filler; shallow 12" W3330×2 + 2" WF330 above!' },
           { id: 'cuttingBoard', cam: 'sink', tag: 'SKU B06 (6")', name: 'Tray / Cutting Board Pull-Out', desc: '3" BF3 + 6" B06 (standard solid Shaker door w/ tray dividers) + TB18 trash + FSB36 sink.' },
-          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'South Peninsula (BBC45L + B21 + 0.375" scribe = 66.375") stays 100% bright & open!' },
+          { id: 'rotimatic', cam: 'rotimatic', tag: 'Wide Open Corner!', name: '4D Rotimatic + Instant Pot', desc: 'East Peninsula (BBC45L + B21 + 0.375" scribe = 66.375") stays 100% bright & open!' },
         ]
       }
     };
   }
   return {
-    1: { ...PLANS[1], title: `Artistic Plan 1: ${w1.flankW}" Flanks + 30" East Tower`, desc: `TRUE 159" West Wall: 24" Puja + 3.5" wall + ${w1.flankW}" + 30" Impulse + ${w1.flankW}" + 36" Fridge. 30"×84"H Speed Oven Tower sits on East Wall under 84" drop.` },
-    2: { ...PLANS[2], title: `Artistic Plan 2: ${w2.flankW}" Flanks + 24" West Tower`, desc: `TRUE 159" West Wall: 24" Puja + 3.5" wall + ${w2.flankW}" + 30" Impulse + ${w2.flankW}" + 24" Tower + 36" Fridge. Keeps full 38.875" open East Prep Bar.` },
-    3: { ...PLANS[3], title: `Artistic Plan 3: ${w3.flankW}" Flanks + Under-Counter Oven`, desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Built-In Speed Oven tucks under East Prep Bar (ZERO tall towers).` },
+    1: { ...PLANS[1], title: `Artistic Plan 1: ${w1.flankW}" Flanks + 30" North Tower`, desc: `TRUE 159" South Wall: 24" Puja + 3.5" wall + ${w1.flankW}" + 30" Impulse + ${w1.flankW}" + 36" Fridge. 30"×84"H Speed Oven Tower sits on North Wall under 84" drop.` },
+    2: { ...PLANS[2], title: `Artistic Plan 2: ${w2.flankW}" Flanks + 24" South Tower`, desc: `TRUE 159" South Wall: 24" Puja + 3.5" wall + ${w2.flankW}" + 30" Impulse + ${w2.flankW}" + 24" Tower + 36" Fridge. Keeps full 38.875" open North Prep Bar.` },
+    3: { ...PLANS[3], title: `Artistic Plan 3: ${w3.flankW}" Flanks + Under-Counter Oven`, desc: `TRUE 159" South Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Built-In Speed Oven tucks under North Prep Bar (ZERO tall towers).` },
     4: {
-      title: `Artistic Plan 4 (East Floating): ${w3.flankW}" Flanks + Floating Upper Oven`,
-      desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing 4-in-1 Speed Oven floats in East upper cabinet (53"–71" H) leaving full 38.875" East counter & Rotimatic corner wide open!`,
+      title: `Artistic Plan 4 (North Floating): ${w3.flankW}" Flanks + Floating Upper Oven`,
+      desc: `TRUE 159" South Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing 4-in-1 Speed Oven floats in North upper cabinet (53"–71" H) leaving full 38.875" North counter & Rotimatic corner wide open!`,
       zones: [
-        { id: 'floatingOven', cam: 'microwave', tag: 'Side-Swing @ 53"H', name: 'Floating 24" Side-Swing Speed Oven', desc: '26"W × 22"D floating box (anchored to studs + 84" ceiling joists) w/ 12.5" tip-up above. Left-hinged door swings North toward DW; 17" open Dekton counter below!' },
+        { id: 'floatingOven', cam: 'microwave', tag: 'Side-Swing @ 53"H', name: 'Floating 24" Side-Swing Speed Oven', desc: '26"W × 22"D floating box (anchored to studs + 84" ceiling joists) w/ 12.5" tip-up above. Left-hinged door swings West toward DW; 17" open Dekton counter below!' },
         { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" Flanks`, name: `30" Impulse + ${w3.flankW}" Flanks`, desc: `${w3.flankW}" prep counter on BOTH sides + 2 deep drawers below + 36" hood above.` },
-        { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Floating oven stops 16.4" before the South Peninsula—so the Rotimatic corner stays bright, open, and fully usable!' },
-        { id: 'cuttingBoard', cam: 'sink', tag: '9" E-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
+        { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open East Peninsula (Rotimatic + IP)', desc: 'Floating oven stops 16.4" before the East Peninsula—so the Rotimatic corner stays bright, open, and fully usable!' },
+        { id: 'cuttingBoard', cam: 'sink', tag: '9" N-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
         { id: 'sink', cam: 'sink', tag: '36" Apron', name: 'Chrome Apron-Front Sink', desc: 'Flush with Dekton Bering counter + lowered 22.3" center-opening doors.' },
-        { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
+        { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces West, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
       ]
     },
     5: {
-      title: `Artistic Plan 5 (West Floating — Zero Counter Lost!): ${w3.flankW}" Flanks + Upper Oven by Fridge`,
-      desc: `TRUE 159" West Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing Speed Oven floats in the 29.75" upper cabinet right next to the Fridge (53"–71" H, 22" D + deep pantry to 96") — ZERO counter space lost on EITHER wall!`,
+      title: `Artistic Plan 5 (South Floating — Zero Counter Lost!): ${w3.flankW}" Flanks + Upper Oven by Fridge`,
+      desc: `TRUE 159" South Wall: ${w3.flankW}" + 30" Impulse + ${w3.flankW}" + 36" Fridge. 24" Side-Swing Speed Oven floats in the 29.75" upper cabinet right next to the Fridge (53"–71" H, 22" D + deep pantry to 96") — ZERO counter space lost on EITHER wall!`,
       zones: [
-        { id: 'floatingOvenW', cam: 'microwave', tag: 'Next to Fridge!', name: 'Floating Side-Swing Oven (West Upper)', desc: '29.75"W × 22"D box anchored into 27" Fridge panel + wall studs! Bottom at 53" H (17" open counter below); deep 22" double pantry up to 96" ceiling! Standard left-hinged door opens toward Fridge (3" stile clears Fridge panel).' },
+        { id: 'floatingOvenW', cam: 'microwave', tag: 'Next to Fridge!', name: 'Floating Side-Swing Oven (South Upper)', desc: '29.75"W × 22"D box anchored into 27" Fridge panel + wall studs! Bottom at 53" H (17" open counter below); deep 22" double pantry up to 96" ceiling! Standard left-hinged door opens toward Fridge (3" stile clears Fridge panel).' },
         { id: 'impulse', cam: 'cooktop', tag: `${w3.flankW}" EACH SIDE!`, name: `30" Impulse + Full ${w3.flankW}" Flanks`, desc: `Full uninterrupted ${w3.flankW}" Dekton Bering counter on BOTH sides of cooktop + 2 deep drawers below.` },
-        { id: 'prepBar', cam: 'sink', tag: 'Full 38.875" Open', name: '100% Open East Prep Bar', desc: 'Zero towers or deep boxes on East Wall—shallow 13" uppers all the way down!' },
-        { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open South Peninsula (Rotimatic + IP)', desc: 'Completely bright, unobstructed corner for your Rotimatic & Instant Pot!' },
-        { id: 'cuttingBoard', cam: 'sink', tag: '9" E-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
-        { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces North, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
+        { id: 'prepBar', cam: 'sink', tag: 'Full 38.875" Open', name: '100% Open North Prep Bar', desc: 'Zero towers or deep boxes on North Wall—shallow 13" uppers all the way down!' },
+        { id: 'rotimatic', cam: 'rotimatic', tag: 'Zero Dead Corner!', name: 'Open East Peninsula (Rotimatic + IP)', desc: 'Completely bright, unobstructed corner for your Rotimatic & Instant Pot!' },
+        { id: 'cuttingBoard', cam: 'sink', tag: '9" N-B1', name: 'Tray / Cutting Board Pull-Out', desc: '9" full-height solid Shaker door with vertical dividers for cutting boards & sheet pans.' },
+        { id: 'puja', cam: 'puja', tag: '24" Aligned', name: '24" Aged Cedar Puja Alcove', desc: 'Faces West, aligned dead flush with Breakfast Bar & tile-to-wood floor cut.' },
       ]
     },
   };
@@ -2324,12 +2324,12 @@ function updateDynamicLabels() {
   const w5 = solveWestLayout(currentMaker, 5, pujaStartZ);
   const wCur = solveWestLayout(currentMaker, currentPlan, pujaStartZ);
 
-  document.getElementById('opt-1').textContent = isAdv ? `1: ${w1.baseSku} + East OC3084` : `1: ${w1.flankW}" + East Tower`;
-  document.getElementById('opt-2').textContent = isAdv ? `2: ${w2.baseSku} + West OC3090` : `2: ${w2.flankW}" + 30" W. Tower`;
+  document.getElementById('opt-1').textContent = isAdv ? `1: ${w1.baseSku} + North OC3084` : `1: ${w1.flankW}" + North Tower`;
+  document.getElementById('opt-2').textContent = isAdv ? `2: ${w2.baseSku} + South OC3090` : `2: ${w2.flankW}" + 30" S. Tower`;
   document.getElementById('opt-3').textContent = isAdv ? `3: ${w3.baseSku} + 30" Under-Ctr` : `3: ${w3.flankW}" + 30" Under-Ctr`;
-  document.getElementById('opt-4').textContent = isAdv ? `4: ${w4.baseSku} + 30" E. Float` : `4: ${w4.flankW}" + 30" E. Float`;
-  document.getElementById('opt-5').textContent = isAdv ? `5: ${w5.baseSku} + 30" W. Float` : `5: ${w5.baseSku} + 30" W. Float`;
-  document.getElementById('west-run-summary').innerHTML = `• West Wall: <b>159"</b> (24" Puja + <b>95.5"</b> Cooktop Run + 36" Fridge)`;
+  document.getElementById('opt-4').textContent = isAdv ? `4: ${w4.baseSku} + 30" N. Float` : `4: ${w4.flankW}" + 30" N. Float`;
+  document.getElementById('opt-5').textContent = isAdv ? `5: ${w5.baseSku} + 30" S. Float` : `5: ${w5.baseSku} + 30" S. Float`;
+  document.getElementById('west-run-summary').innerHTML = `• South Wall: <b>159"</b> (24" Puja + <b>95.5"</b> Cooktop Run + 36" Fridge)`;
 }
 
 function renderSidebar() {
@@ -2596,7 +2596,7 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// Boot directly on Advanced Cabinets (Default Maker) + Option 5 (West Floating Side-Swing Oven Default!)
+// Boot directly on Advanced Cabinets (Default Maker) + Option 5 (South Floating Side-Swing Oven Default!)
 switchMaker('advanced');
 animate();
 </script>
